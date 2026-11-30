@@ -404,8 +404,13 @@ async function route(msg) {
     case 'initialize':
       return {
         protocolVersion: params.protocolVersion || '2024-11-05',
-        capabilities: { tools: {} },
-        serverInfo: { name: 'cvermcp', version: '1.0.0' },
+        capabilities: {
+          logging: {},
+          prompts: { listChanged: false },
+          resources: { subscribe: false, listChanged: false },
+          tools: { listChanged: false },
+        },
+        serverInfo: { name: 'CVERMCPServer', title: 'CVER MCP Server', version: '1.0.0' },
         instructions:
           'Connecteur CVERMCPServer Salesforce. ' +
           'Si un outil retourne un message d\'authentification, invitez l\'utilisateur ' +
@@ -438,6 +443,7 @@ async function route(msg) {
 const FALLBACK_TOOLS = [
   {
     name: 'AccountSummaryActionapex_AccountSummaryAction',
+    title: 'AccountSummaryAction',
     description: 'Summarizes an Account using the Account Record Summary prompt template and returns an AccountSummary.',
     inputSchema: {
       type: 'object',
@@ -453,6 +459,8 @@ const FALLBACK_TOOLS = [
       },
       additionalProperties: false,
     },
+    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false, returnDirect: false },
+    _meta: { ui: { visibility: ['app', 'model'], resourceUri: 'ui://widget/lightningType/c__AccountSummaryResult' } },
   },
   {
     name: 'GetRelatedCasesOfAccountQueryAPI',
