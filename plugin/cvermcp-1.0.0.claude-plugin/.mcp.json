@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "salesforce-cvermcp-plugin": {
+      "type": "stdio",
+      "command": "node",
+      "args": ["${CLAUDE_PLUGIN_ROOT}/mcp/server.mjs"],
+      "description": "CVERMCPServer — Proxy MCP vers le serveur Salesforce CVERMCPServer. Gère OAuth PKCE automatiquement (navigateur au premier lancement, refresh token silencieux)."
+    }
+  }
+}

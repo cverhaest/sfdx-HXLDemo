@@ -1,0 +1,8 @@
+{
+  "name": "cvermcpserver-plugin",
+  "version": "1.0.0",
+  "description": "CVERMCPServer — Connecteur Claude Desktop vers le serveur MCP Salesforce CVERMCPServer. Authentification OAuth PKCE automatique (navigateur au premier lancement, refresh token silencieux). Expose les outils Salesforce du serveur CVERMCPServer, dont AccountSummaryAction pour générer un résumé de compte avec rendu widget.",
+  "author": {
+    "name": "cverhaest — Salesforce Solution Engineering"
+  }
+}

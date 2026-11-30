@@ -1,0 +1,16 @@
+{
+  "name": "cvermcp-marketplace",
+  "owner": {
+    "name": "cverhaest — Salesforce Solution Engineering"
+  },
+  "plugins": [
+    {
+      "name": "cvermcp",
+      "source": "./cvermcp-1.0.0.claude-plugin",
+      "description": "CVERMCPServer — Connecteur Claude Desktop vers le serveur MCP Salesforce CVERMCPServer. OAuth PKCE automatique, refresh token silencieux.",
+      "author": {
+        "name": "cverhaest — Salesforce Solution Engineering"
+      }
+    }
+  ]
+}

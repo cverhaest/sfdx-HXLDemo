@@ -1,0 +1,16 @@
+{
+  "name": "cvermcp",
+  "owner": {
+    "name": "cverhaest — Salesforce Solution Engineering"
+  },
+  "plugins": [
+    {
+      "name": "cvermcp",
+      "source": ".",
+      "description": "CVERMCPServer — Connecteur Claude Desktop vers le serveur MCP Salesforce CVERMCPServer.",
+      "author": {
+        "name": "cverhaest — Salesforce Solution Engineering"
+      }
+    }
+  ]
+}

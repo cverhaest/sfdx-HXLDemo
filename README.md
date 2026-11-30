@@ -146,6 +146,56 @@ Le script :
 
 ---
 
+## Plugin Claude Desktop — Installation via upload
+
+Le plugin `cvermcpserver-plugin` permet d'appeler CVERMCPServer directement depuis Claude Desktop, sans configuration manuelle de token. Il gère l'authentification OAuth PKCE automatiquement.
+
+### Prérequis
+
+- Claude Desktop installé
+- External Client App configurée sur l'org Salesforce (voir section [External Client App](#claude-desktop--configuration-initiale))
+- Node.js installé (`node --version` pour vérifier)
+
+### Installation
+
+1. **Mettre à jour le `.env` du plugin** avant de créer le zip :
+
+   ```
+   plugin/cvermcp-1.0.0.claude-plugin/.env
+   ```
+
+   | Variable | Valeur |
+   |---|---|
+   | `SF_CLIENT_ID` | Consumer Key de l'External Client App de votre org |
+   | `SF_INSTANCE_URL` | URL d'instance de votre org (`https://<org>.my.salesforce.com`) |
+
+2. **Recréer le zip** depuis l'intérieur du dossier plugin :
+
+   ```bash
+   cd plugin/cvermcp-1.0.0.claude-plugin
+   zip -r ../cvermcp-1.0.0.claude-plugin.zip . --exclude "*.DS_Store"
+   ```
+
+3. **Uploader dans Claude Desktop** : Settings → Plugins → Upload a plugin → sélectionner `plugin/cvermcp-1.0.0.claude-plugin.zip`
+
+### Utilisation
+
+Au premier appel d'un outil, le navigateur s'ouvre automatiquement pour l'authentification Salesforce (OAuth PKCE). Après validation, le token est sauvegardé dans `~/.config/cvermcp/tokens.json` et renouvelé silencieusement — aucune action manuelle requise.
+
+### Outils exposés
+
+| Outil | Description | Paramètre |
+|---|---|---|
+| `AccountSummaryActionapex_AccountSummaryAction` | Résumé IA d'un compte (avec rendu widget HXL) | `inputs: [{ accountId: "..." }]` |
+| `GetRelatedCasesOfAccountQueryAPI` | Cases liés à un compte | `accountid: "..."` |
+| `Retrieve_Sharepoint_Documentation_Multilingual_Prompt_Template` | Documentation multilingue Sharepoint | `inputs: [{ Documentation_search_terms: "..." }]` |
+
+### Mise à jour après ajout d'un outil sur CVERMCPServer
+
+Si un nouvel outil est ajouté au serveur, mettre à jour `FALLBACK_TOOLS` dans `plugin/cvermcp-1.0.0.claude-plugin/mcp/server.mjs` avec le schéma exact de l'upstream (récupérable via `tools/list`), puis recréer le zip.
+
+---
+
 ## Documentation
 
 | Fichier | Contenu |
