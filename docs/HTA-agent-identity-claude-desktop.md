@@ -120,6 +120,43 @@ sequenceDiagram
 Si l'utilisateur est déjà connecté à Salesforce dans le navigateur et a déjà autorisé l'agent,
 l'autorisation se fait **sans écran visible**.
 
+## Comparatif des deux entrées de Claude Desktop
+
+Le fichier `claude_desktop_config.json` contient volontairement **les deux méthodes**, vers le même
+serveur `CVERMCPServer` et avec les mêmes outils. Cela permet de montrer ce qui ne sera plus possible
+à terme et ce qui est requis avec le HTA.
+
+| | Ancienne entrée `salesforce-hxl-cvermcp` | Nouvelle entrée `salesforce-hta-cvermcp` |
+|---|---|---|
+| **Principe** | External Client App créée à la main | Agent enregistré dans le HTA (ECA générée automatiquement) |
+| **Qui exécute l'OAuth** | Le script `scripts/sf-mcp-auth.py` | `mcp-remote`, à chaque démarrage |
+| **Ce que contient la config** | Un jeton Bearer en clair (`--header Authorization:Bearer …`) | Le client ID (Agent ID) et le port local, **aucun jeton** |
+| **Obtention du jeton** | En amont, en lançant le script | À l'exécution, par un flux OAuth PKCE dans le navigateur |
+| **Validité** | ~12 h, puis erreur 401 jusqu'à la relance du script et au redémarrage de Claude Desktop | Jeton d'accès ~12 h + refresh token (renouvellement automatique non encore vérifié) |
+| **Identité de l'agent** | Aucune : les requêtes ressemblent à celles de l'utilisateur ou d'une intégration | `Claude_Desktop_HTA` : Salesforce sait quel agent agit pour quel utilisateur |
+| **Périmètre** | Tous les droits de l'utilisateur | Droits de l'utilisateur **limités par le scope** de l'agent |
+| **Traçabilité** | Aucune | Agent Tracing (bêta) |
+| **Secret client** | Non (PKCE) | Non (client public, PKCE) |
+| **Statut côté Salesforce** | Mécanisme ECA : fonctionne encore aujourd'hui sur ce serveur, mais l'ECA seule ne suffit plus pour les serveurs MCP hébergés récents | Mécanisme **requis** pour ces serveurs |
+
+À retenir pour une démonstration :
+- Le jeton de l'ancienne entrée expire : avant de la montrer, relancer `python3 scripts/sf-mcp-auth.py` puis
+  redémarrer Claude Desktop. L'entrée HTA n'a pas besoin du script.
+- Les deux entrées exposent les mêmes outils : nommer le serveur dans la question (par exemple
+  « …using the available Salesforce tools "salesforce-hta-cvermcp" ») et vérifier le panneau *Context*
+  de Claude Desktop pour voir laquelle a répondu.
+- Avec le HTA, un objet absent du scope est refusé (`INVALID_TYPE`, voir [Pièges rencontrés](#pièges-rencontrés)) ;
+  l'ancienne entrée n'a pas cette limite, d'où l'intérêt du scope.
+
+### Pourquoi « Require PKCE » ne bloque pas `mcp-remote`
+
+L'ECA générée par le HTA exige l'extension **PKCE** pour les flux d'autorisation. `mcp-remote` la respecte :
+à chaque connexion, il génère un `code_verifier` aléatoire, envoie son empreinte (`code_challenge`, S256)
+dans la demande d'autorisation, puis présente le `code_verifier` lors de l'échange du code contre le jeton.
+C'est aussi ce qui permet de se passer de secret pour un client public : un code intercepté sur
+`localhost:8086` serait inutilisable sans le `code_verifier`, qui ne quitte jamais la machine. L'ancien
+script utilisait lui aussi PKCE ; la différence tient à *qui* exécute le flux, pas au protocole.
+
 ## Procédure de mise en place
 
 ### 1. Préparer l'org (une fois)
