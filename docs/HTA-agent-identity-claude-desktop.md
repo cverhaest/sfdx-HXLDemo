@@ -5,6 +5,10 @@ Salesforce avec le **Headless Toolkit App (HTA)**, ce que nous avons mis en plac
 projet, et comment cela se compare à l'ancien mécanisme (External Client App créée à la
 main).
 
+Pour aller plus loin, la référence officielle Salesforce :
+- Aide en ligne : [Manage Third-Party Agents with the Headless Toolkit App](https://help.salesforce.com/s/articleView?id=platform.headless_toolkit_app_meter_third_party_agents.htm&type=5)
+- Trailhead : [Headless Toolkit App: Quick Look](https://trailhead.salesforce.com/fr/content/learn/modules/headless-toolkit-app-quick-look)
+
 > État : validé le 2026-12-18 sur l'org `cverhaest@datacloud.demo` (appel de
 > `AccountSummaryAction` avec rendu du widget HXL depuis Claude Desktop). Les éléments non
 > vérifiés sont listés en [fin de document](#ce-qui-na-pas-été-vérifié).
