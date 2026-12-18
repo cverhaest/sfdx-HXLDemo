@@ -4,12 +4,9 @@
       "type": "stdio",
       "command": "npx",
       "args": [
-        "-y",
-        "@salesforce/mcp@latest",
-        "--orgs",
-        "DEFAULT_TARGET_ORG",
-        "--toolsets",
-        "orgs,metadata,data,users,testing"
+        "-y", "@salesforce/mcp@latest",
+        "--orgs", "DEFAULT_TARGET_ORG",
+        "--toolsets", "orgs,metadata,data,users,testing"
       ],
       "env": {}
     }

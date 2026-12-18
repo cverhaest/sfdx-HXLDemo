@@ -196,9 +196,73 @@ Si un nouvel outil est ajouté au serveur, mettre à jour `FALLBACK_TOOLS` dans 
 
 ---
 
+## Claude Desktop — Connexion via le Headless Toolkit App (HTA)
+
+Alternative aux sections précédentes (External Client App créée à la main + token Bearer) : l'agent
+externe est **enregistré dans le Headless Toolkit App** (*Secure → Agent Identity*). Salesforce lui
+donne une identité propre, génère l'External Client App et permet de limiter son périmètre par
+**scope**. HXL est un sous-ensemble de HTA. Détails et diagramme dans
+[`docs/HTA-agent-identity-claude-desktop.md`](docs/HTA-agent-identity-claude-desktop.md).
+
+> Les deux méthodes **coexistent** dans `claude_desktop_config.json` : l'entrée
+> `salesforce-hxl-cvermcp` (ancienne) n'est pas modifiée, `salesforce-hta-cvermcp` (nouvelle) s'y ajoute.
+
+### Prérequis Salesforce
+
+- Serveur MCP `CVERMCPServer` activé (Setup → MCP Servers).
+- Permission set **Manage Headless Toolkit** pour l'administrateur qui enregistre l'agent.
+- Un **scope** couvrant les objets utilisés par les outils (`Account`, `Case`…). Sans `Case`,
+  l'outil des requêtes liées échoue avec `sObject type 'Case' is not supported`.
+
+### Enregistrement de l'agent
+
+Headless Toolkit → *Secure → Agent Identity → Register an Agent* :
+
+| Champ | Valeur |
+|---|---|
+| Nom | `Claude_Desktop_HTA` |
+| Où tourne l'agent | **On a user's local machine** (client public, pas de secret) |
+| Authentification | With Salesforce (OAuth) |
+| Redirect URL | `http://localhost:8086/oauth/callback` (une seule URL par identité) |
+| Scope | `Claude Desktop Scope` (avec `Case`) |
+
+Copier l'**Agent ID** (consumer key).
+
+### Entrée Claude Desktop
+
+À ajouter dans `~/Library/Application Support/Claude/claude_desktop_config.json` (sauvegarde préalable) :
+
+```json
+"salesforce-hta-cvermcp": {
+  "command": "npx",
+  "args": [
+    "-y", "mcp-remote",
+    "https://api.salesforce.com/platform/mcp/v1/d/<ID_ORG>/custom/CVERMCPServer",
+    "8086",
+    "--static-oauth-client-info", "{\"client_id\":\"<AGENT_ID>\"}"
+  ]
+}
+```
+
+`<ID_ORG>` = préfixe de l'instance URL (`d7q00000cjailua1` pour `cverhaest@datacloud.demo`). Le port `8086`
+doit correspondre à la redirect URL. Quitter Claude Desktop (`Cmd+Q`), le relancer : l'autorisation OAuth se
+fait au premier démarrage (parfois sans écran visible si la session Salesforce est ouverte). Les jetons sont
+gérés par `mcp-remote` (`~/.mcp-auth/`) : `scripts/sf-mcp-auth.py` n'est pas nécessaire pour cette entrée.
+
+> L'URL du serveur est au format org-spécifique `.../mcp/v1/d/<ID_ORG>/custom/CVERMCPServer`
+> (l'ancienne forme sans `/d/<ID_ORG>/` répond encore mais n'est plus utilisée).
+
+### Retour à l'ancien mécanisme
+
+Supprimer l'entrée `salesforce-hta-cvermcp` du fichier (ou restaurer la sauvegarde) : l'entrée
+`salesforce-hxl-cvermcp` et le script `sf-mcp-auth.py` fonctionnent comme avant.
+
+---
+
 ## Documentation
 
 | Fichier | Contenu |
 |---|---|
 | [`docs/HXL-widget-rendering-agentforce-action.md`](docs/HXL-widget-rendering-agentforce-action.md) | Diagramme de séquence — chemin Agentforce natif |
 | [`docs/HXL-widget-rendering-external-agent.md`](docs/HXL-widget-rendering-external-agent.md) | Diagramme de séquence — chemin agent externe (Claude Desktop / MCP) |
+| [`docs/HTA-agent-identity-claude-desktop.md`](docs/HTA-agent-identity-claude-desktop.md) | Headless Toolkit App : Agent Identity, scope, connexion de Claude Desktop (mise en place, flux OAuth, pièges) |

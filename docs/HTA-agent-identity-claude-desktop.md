@@ -1,0 +1,201 @@
+# Connecter Claude Desktop via le Headless Toolkit App (HTA) et Agent Identity
+
+Ce document explique comment un **agent tiers** (ici Claude Desktop) se connecte à
+Salesforce avec le **Headless Toolkit App (HTA)**, ce que nous avons mis en place dans ce
+projet, et comment cela se compare à l'ancien mécanisme (External Client App créée à la
+main).
+
+> État : validé le 2026-12-18 sur l'org `cverhaest@datacloud.demo` (appel de
+> `AccountSummaryAction` avec rendu du widget HXL depuis Claude Desktop). Les éléments non
+> vérifiés sont listés en [fin de document](#ce-qui-na-pas-été-vérifié).
+
+## Vocabulaire
+
+| Terme | Signification |
+|---|---|
+| **HTA** — Headless Toolkit App | Application Salesforce (App Launcher) pour enregistrer, borner et observer les agents tiers. |
+| **Agent Identity** | Menu *Secure → Agent Identity* du HTA : donne à chaque agent tiers sa propre identité Salesforce. |
+| **Agent Access / Scope** | Ce que l'agent peut atteindre : un *scope* limite l'agent **dans les droits de l'utilisateur** qui l'autorise. |
+| **Agent Tracing (bêta)** | Suivi de l'activité de l'agent (appels d'outils), stocké dans Data 360. |
+| **HXL** — Headless Experience Layer | Plateforme de widgets (cartes, tableaux…) que les agents peuvent renvoyer à la place de texte. **HXL est un sous-ensemble de HTA** : il est fourni avec l'enregistrement, sans configuration. |
+| **Agent tiers** | Agent construit hors Salesforce : Claude Desktop, Claude Code, ChatGPT, etc. Les agents Agentforce de premier niveau ne s'enregistrent pas dans le HTA. |
+
+## Ce que change le HTA par rapport à l'ECA
+
+| | External Client App (ancien mécanisme) | Enregistrement dans le HTA |
+|---|---|---|
+| Création de l'ECA | Manuelle | **Automatique** (le HTA crée et configure l'ECA) |
+| Identité de l'agent | Non (requêtes indiscernables d'une intégration système) | **Oui** : Salesforce distingue l'agent d'une personne ou d'une intégration |
+| Limitation d'accès | Droits de l'utilisateur uniquement | **Scope** par agent + permission set optionnel |
+| Traçabilité | Non | Agent Tracing (bêta) |
+| Serveurs MCP hébergés | Ne suffit plus pour les nouveaux serveurs | **Requis** par les serveurs MCP récents |
+| Autres capacités | Serveur Headless 360 MCP (bêta) | Salesforce MCP Server, Metadata Grounding, UI sémantique, HXL |
+| Usage conseillé | Intégrations système, applications sur mesure | **Agents tiers** |
+
+Calendrier indiqué par la documentation Salesforce :
+- les connexions ECA existantes vers le serveur Headless 360 MCP (bêta) continuent de
+  fonctionner **un an** après la sortie du HTA ; il n'est plus possible d'en créer de nouvelles
+  vers les serveurs MCP Salesforce ;
+- les clients dont l'abonnement est acheté ou renouvelé à partir du **8 décembre 2026**
+  doivent enregistrer leurs agents personnels utilisant les API avant le **8 mars 2027** ;
+- les serveurs MCP disponibles avant décembre 2026 seront retirés en **décembre 2027**.
+
+## Comment fonctionne Agent Identity
+
+Quand on enregistre un agent, Salesforce :
+1. crée une **identité d'agent** (un utilisateur de type agent, rattaché à un utilisateur
+   « Managed By » responsable) ;
+2. génère l'**External Client App** correspondante et sa **consumer key** (affichée comme
+   *Agent ID*) ;
+3. associe optionnellement un **permission set** (qui peut utiliser l'agent) et un **scope**
+   (ce que l'agent peut faire) ;
+4. enregistre chaque action sous la forme « cet agent agit pour cet utilisateur ».
+
+Résultat : l'agent agit avec **l'intersection** des droits de l'utilisateur et du scope.
+
+Deux dimensions à choisir à l'enregistrement :
+
+| Choix | Options | Conséquence |
+|---|---|---|
+| **Où tourne l'agent ?** | *On a provider's server* (agent confidentiel, ex. claude.ai) / *On a user's local machine* (client public, ex. Claude Code) | Le premier reçoit un **consumer secret**, le second **non** (clé seule). |
+| **Authentification** | *With Salesforce (OAuth)* / *With third-party identity provider (EMA, ID-JAG)* | OAuth : l'utilisateur se connecte à Salesforce au premier usage. EMA : le fournisseur d'identité (Okta…) atteste l'agent, plus de configuration hors Salesforce. |
+
+Contraintes constatées :
+- **Une seule redirect URL par identité d'agent.** Une identité enregistrée pour claude.ai
+  (`https://claude.ai/api/mcp/auth_callback`) ne peut pas servir à un client local, et inversement.
+- Sans permission set, en OAuth, **tout utilisateur de l'org** peut autoriser l'agent.
+- Sans scope, l'agent a les mêmes droits que l'utilisateur.
+
+## Ce que nous avons mis en place
+
+```
+Claude Desktop
+  └─ claude_desktop_config.json
+       ├─ salesforce-hxl-cvermcp   (ancien : jeton Bearer via sf-mcp-auth.py — conservé comme repli)
+       └─ salesforce-hta-cvermcp   (nouveau : identité d'agent via HTA)
+            └─ npx -y mcp-remote <URL CVERMCPServer> 8086
+                 --static-oauth-client-info '{"client_id":"<Agent ID>"}'
+```
+
+| Élément | Valeur |
+|---|---|
+| Org | `cverhaest@datacloud.demo` |
+| Identité d'agent | `Claude_Desktop_HTA` (Secure → Agent Identity) |
+| Où tourne l'agent | **On a user's local machine** (client public, **pas de secret**) |
+| Authentification | With Salesforce (OAuth) |
+| Redirect URL | `http://localhost:8086/oauth/callback` |
+| Scope | `Claude Desktop Scope` — doit contenir **`Case`** (et les objets utilisés par les outils) |
+| Serveur MCP | `https://api.salesforce.com/platform/mcp/v1/d/d7q00000cjailua1/custom/CVERMCPServer` |
+| Client MCP | `mcp-remote` 0.18.x (jetons dans `~/.mcp-auth/mcp-remote-v1/`) |
+
+Le port **8086** évite le conflit avec `sf-mcp-auth.py` (8085). Il doit être identique dans la
+redirect URL de l'identité et dans l'argument de `mcp-remote`.
+
+### Déroulé de la connexion (d'après le journal de Claude Desktop)
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor User as Utilisateur
+    participant CD as Claude Desktop
+    participant MR as mcp-remote<br/>(salesforce-hta-cvermcp)
+    participant SF as Salesforce<br/>(autorisation OAuth)
+    participant MCP as CVERMCPServer<br/>(serveur MCP hébergé)
+
+    User->>CD: Lance Claude Desktop
+    CD->>MR: Démarre le serveur MCP (npx mcp-remote)
+    MR->>MR: Client OAuth statique = Agent ID, callback http://127.0.0.1:8086
+    MR->>SF: Découvre le serveur d'autorisation
+    MR->>SF: /authorize (PKCE, scope mcp_api refresh_token offline_access)
+    SF->>SF: Vérifie l'identité d'agent, le permission set, le scope
+    SF-->>MR: Code d'autorisation → http://localhost:8086/oauth/callback
+    MR->>SF: Échange du code contre un jeton (12 h + refresh token)
+    MR->>MCP: initialize, tools/list, prompts/list, resources/list
+    User->>CD: « Résumé du compte … »
+    CD->>MR: tools/call
+    MR->>MCP: Appel de l'outil avec le jeton de l'agent
+    MCP-->>CD: Résultat + ressource ui:// (widget HXL)
+```
+
+Si l'utilisateur est déjà connecté à Salesforce dans le navigateur et a déjà autorisé l'agent,
+l'autorisation se fait **sans écran visible**.
+
+## Procédure de mise en place
+
+### 1. Préparer l'org (une fois)
+- Setup → **MCP Servers** : activer les serveurs voulus (`CVERMCPServer` ici).
+- Affecter le permission set **Manage Headless Toolkit** aux administrateurs qui enregistrent
+  les agents (droits *Access Headless Toolkit*, *Manage Agent Identity*, *View Agent Observability*).
+- Data 360 doit être activé. Flex Credits et Digital Wallet : requis en production, pas en
+  Developer Edition ni en sandbox.
+- Optionnel : créer un **permission set** pour limiter les utilisateurs de l'agent, et un
+  **scope** (peut aussi être créé pendant l'enregistrement).
+- Optionnel : *Agent Observability (Beta)* pour Agent Tracing.
+
+### 2. Enregistrer l'agent
+App Launcher → **Headless Toolkit** → *Secure → Agent Identity → Register an Agent* :
+1. Nom (lettre en premier, 32 caractères maximum), *Managed By*.
+2. *Where does the agent run?* → **On a user's local machine** (pour `mcp-remote`).
+3. *How does this agent authenticate?* → **With Salesforce (OAuth)**, redirect URL
+   `http://localhost:8086/oauth/callback`.
+4. Permission set (optionnel) et **scope**.
+5. Copier l'**Agent ID** (= consumer key, non secrète pour un client public).
+
+### 3. Déclarer le serveur dans Claude Desktop
+Ajouter dans `~/Library/Application Support/Claude/claude_desktop_config.json` (après une
+sauvegarde du fichier), sans toucher aux entrées existantes :
+
+```json
+"salesforce-hta-cvermcp": {
+  "command": "npx",
+  "args": [
+    "-y", "mcp-remote",
+    "https://api.salesforce.com/platform/mcp/v1/d/d7q00000cjailua1/custom/CVERMCPServer",
+    "8086",
+    "--static-oauth-client-info", "{\"client_id\":\"<AGENT_ID>\"}"
+  ]
+}
+```
+
+Quitter Claude Desktop complètement (`Cmd+Q`), le relancer, puis autoriser l'agent si le
+navigateur le demande.
+
+### 4. Tester
+Dans une nouvelle conversation, demander un résumé de compte. Le panneau *Context* doit
+afficher `salesforce-hta-cvermcp`, et le widget HXL doit s'afficher.
+
+### Retour à l'ancien mécanisme
+Supprimer l'entrée `salesforce-hta-cvermcp` (ou restaurer la sauvegarde du fichier) ;
+l'entrée `salesforce-hxl-cvermcp` et `scripts/sf-mcp-auth.py` fonctionnent comme avant.
+
+## Pièges rencontrés
+
+| Symptôme | Cause | Correction |
+|---|---|---|
+| `sObject type 'Case' is not supported` (`INVALID_TYPE`) alors que `Case` existe et est interrogeable dans l'org | L'objet n'est pas dans le **scope** de l'agent | Ajouter l'objet au scope (confirmé : l'erreur disparaît). |
+| Aucun bouton « Add custom connector » dans Claude Desktop (section *Plugins*) | Interface sans cet accès pour ce compte | Passer par `claude_desktop_config.json` avec `mcp-remote`. |
+| Erreur de redirect | Une identité n'accepte qu'une redirect URL ; port différent de celui de `mcp-remote` | Aligner le port et le chemin `/oauth/callback`. |
+| Secret demandé | Identité enregistrée « On a provider's server » | Utiliser « On a user's local machine » pour un client local (pas de secret). |
+| 401 sur un serveur MCP | Jeton Bearer expiré (~12 h) pour les entrées en `--header` | Relancer `scripts/sf-mcp-auth.py` ; l'entrée HTA utilise un refresh token via `mcp-remote`. |
+
+## Ce qui n'a pas été vérifié
+
+- Le **renouvellement automatique** du jeton après 12 h pour l'entrée HTA (un refresh token est
+  présent dans le cache de `mcp-remote`, mais le renouvellement n'a pas été observé).
+- Les outils `GetRelatedCasesOfAccountQueryAPI` et le Prompt Template Sharepoint via HTA.
+- Le connecteur **claude.ai** (identité « On a provider's server » avec secret, redirect
+  `https://claude.ai/api/mcp/auth_callback`) : décrit par la documentation Salesforce mais non
+  testé ici, faute de bouton d'ajout de connecteur dans l'interface utilisée.
+- Agent Tracing (bêta) et les autres orgs (`cverhaestDemo`, `cverhaestIdentity`).
+
+## Sources
+
+Documentation Salesforce Help (Headless Toolkit App) :
+- *Why Register Your Third-Party Agent in the Headless Toolkit App*
+- *Move Existing Agents to the Headless Toolkit App*
+- *Prepare Your Org for the Headless Toolkit App*
+- *Register a Third-Party Agent* / *Register an Agent with OAuth 2.0 Web Server Flow*
+- Page d'entrée : https://help.salesforce.com/s/articleView?id=platform.headless_toolkit_app_meter_third_party_agents.htm&type=5
+
+Ces pages se chargent en JavaScript : le contenu a été relu à partir du texte copié depuis
+l'aide en ligne, pas récupéré automatiquement.
