@@ -20,9 +20,13 @@ main).
 | **HXL** — Headless Experience Layer | Plateforme de widgets (cartes, tableaux…) que les agents peuvent renvoyer à la place de texte. **HXL est un sous-ensemble de HTA** : il est fourni avec l'enregistrement, sans configuration. |
 | **Agent tiers** | Agent construit hors Salesforce : Claude Desktop, Claude Code, ChatGPT, etc. Les agents Agentforce de premier niveau ne s'enregistrent pas dans le HTA. |
 
-## Ce que change le HTA par rapport à l'ECA
+## Ce que change Agent Identity par rapport à l'ECA
 
-| | External Client App (ancien mécanisme) | Enregistrement dans le HTA |
+Le mécanisme qui remplace l'ECA créée à la main est **Agent Identity** : l'enregistrement de l'agent
+dans le menu *Secure → Agent Identity* du Headless Toolkit App (HTA). Le HTA est l'application qui
+héberge cette fonction, avec Agent Access, Agent Tracing et les autres capacités.
+
+| | External Client App (ancien mécanisme) | Enregistrement via Agent Identity (HTA) |
 |---|---|---|
 | Création de l'ECA | Manuelle | **Automatique** (le HTA crée et configure l'ECA) |
 | Identité de l'agent | Non (requêtes indiscernables d'une intégration système) | **Oui** : Salesforce distingue l'agent d'une personne ou d'une intégration |
