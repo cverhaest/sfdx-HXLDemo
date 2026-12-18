@@ -30,7 +30,7 @@ héberge cette fonction, avec Agent Access, Agent Tracing et les autres capacit�
 |---|---|---|
 | Création de l'ECA | Manuelle | **Automatique** (le HTA crée et configure l'ECA) |
 | Identité de l'agent | Non (requêtes indiscernables d'une intégration système) | **Oui** : Salesforce distingue l'agent d'une personne ou d'une intégration |
-| Limitation d'accès | Droits de l'utilisateur uniquement | **Scope** par agent + permission set optionnel |
+| Limitation d'accès | Droits de l'utilisateur, sans autre restriction | Droits de l'utilisateur **toujours appliqués**, qu'un **scope** par agent peut **restreindre** (jamais élargir). Un permission set optionnel choisit *quels utilisateurs* peuvent utiliser l'agent. |
 | Traçabilité | Non | Agent Tracing (bêta) |
 | Serveurs MCP hébergés | Ne suffit plus pour les nouveaux serveurs | **Requis** par les serveurs MCP récents |
 | Autres capacités | Serveur Headless 360 MCP (bêta) | Salesforce MCP Server, Metadata Grounding, UI sémantique, HXL |
