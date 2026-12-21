@@ -6,7 +6,7 @@ projet, et comment cela se compare à l'ancien mécanisme (External Client App c
 main).
 
 Pour aller plus loin, la référence officielle Salesforce :
-- Aide en ligne : [Manage Third-Party Agents with the Headless Toolkit App](https://help.salesforce.com/s/articleView?id=platform.headless_toolkit_app_meter_third_party_agents.htm&type=5)
+- Aide en ligne : [Manage Third-Party Agents with the Headless Toolkit App](https://help.salesforce.com/s/articleView?id=platform.headless_toolkit_app.htm&type=5)
 - Trailhead : [Headless Toolkit App: Quick Look](https://trailhead.salesforce.com/fr/content/learn/modules/headless-toolkit-app-quick-look)
 
 > État : validé le 2026-12-18 sur l'org `cverhaest@datacloud.demo` (appel de
@@ -389,7 +389,8 @@ Documentation Salesforce Help (Headless Toolkit App) :
 - *Move Existing Agents to the Headless Toolkit App*
 - *Prepare Your Org for the Headless Toolkit App*
 - *Register a Third-Party Agent* / *Register an Agent with OAuth 2.0 Web Server Flow*
-- Page d'entrée : https://help.salesforce.com/s/articleView?id=platform.headless_toolkit_app_meter_third_party_agents.htm&type=5
+- Page d'entrée (*Manage Third-Party Agents with the Headless Toolkit App*) : https://help.salesforce.com/s/articleView?id=platform.headless_toolkit_app.htm&type=5
+- *How Third-Party Agents Are Metered* (mesure des Agent Actions, Flex Credits) : https://help.salesforce.com/s/articleView?id=platform.headless_toolkit_app_meter_third_party_agents.htm&type=5
 
 Ces pages se chargent en JavaScript : le contenu a été relu à partir du texte copié depuis
 l'aide en ligne, pas récupéré automatiquement.
