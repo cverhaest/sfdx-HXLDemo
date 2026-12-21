@@ -213,6 +213,64 @@ afficher `salesforce-hta-cvermcp`, et le widget HXL doit s'afficher.
 Supprimer l'entrée `salesforce-hta-cvermcp` (ou restaurer la sauvegarde du fichier) ;
 l'entrée `salesforce-hxl-cvermcp` et `scripts/sf-mcp-auth.py` fonctionnent comme avant.
 
+## Où trouver les traces (journaux et jetons)
+
+**Côté Claude Desktop** : dossier `~/Library/Logs/Claude/`
+
+| Fichier | Contenu |
+|---|---|
+| `mcp-server-salesforce-hta-cvermcp.log` | Tout l'historique de l'entrée HTA : démarrage de `mcp-remote`, découverte du serveur d'autorisation, URL `/authorize` (avec `code_challenge`), port de callback, renouvellement du jeton, requêtes `initialize`, `tools/list`, `tools/call` et erreurs renvoyées par le serveur |
+| `mcp-server-salesforce-hxl-cvermcp.log` | Même chose pour l'ancienne entrée (jeton Bearer) |
+| `mcp.log` | Journal général des serveurs MCP de Claude Desktop |
+
+Mots-clés utiles dans le journal HTA :
+
+| Recherche | Signification |
+|---|---|
+| `Please authorize this client` / `authentication-needed` | Nouvelle autorisation demandée (première connexion, jeton perdu ou refusé) |
+| `Refreshed the access token before it expired` | Renouvellement silencieux par le refresh token |
+| `Using static OAuth client information` | Le client ID fourni dans la config est utilisé |
+| `error(code=-32602)` suivi d'un `tools/call` | Erreur renvoyée par le serveur pour un outil (le détail apparaît dans la conversation Claude) |
+
+```bash
+tail -n 50 ~/Library/Logs/Claude/mcp-server-salesforce-hta-cvermcp.log
+grep -n -E "authorize this client|Refreshed the access token" ~/Library/Logs/Claude/mcp-server-salesforce-hta-cvermcp.log
+```
+
+Les horodatages `2026-…Z` sont en **UTC** (une heure de moins que l'heure de Paris en hiver). Les valeurs des jetons
+n'apparaissent pas en clair dans ce que nous avons relu, mais relire un journal avant de le partager.
+
+**Côté `mcp-remote`** : `~/.mcp-auth/mcp-remote-v1/<hash>_tokens.json` contient le jeton d'accès, le refresh
+token, `expires_in` (43200 s = 12 h) et `expires_at` (date d'expiration en millisecondes). Ce fichier est sensible : ne
+jamais le partager ni le commiter.
+
+**Côté Salesforce**
+- *Setup → External Client Apps → OAuth Usage* (page « OAuth Usage by User for Claude_Desktop_HTA ») : utilisateur,
+  date de **première connexion**, **dernière utilisation** (mise à jour à chaque renouvellement), nombre
+  d'utilisations, bouton **Revoke**.
+- *Headless Toolkit App → Observe* : Agent Tracing (bêta), appels d'outils de l'agent (nécessite *Agent
+  Observability* activé ; consomme du stockage Data 360 et des Flex Credits).
+
+## Forcer une nouvelle connexion (test, dépannage, changement d'utilisateur)
+
+Vérifié le 2026-12-21 : après une **révocation** côté Salesforce, la page de connexion ne réapparaît pas toute seule.
+
+1. **Révoquer** l'accès (optionnel) : Setup → *External Client Apps → OAuth Usage* → ligne de l'utilisateur
+   pour `Claude_Desktop_HTA` → **Revoke**. Les appels d'outils échouent alors avec
+   `INVALID_JWT_FORMAT` / `INVALID_AUTH_HEADER`.
+2. **Vider le cache de `mcp-remote`** : `mcp-remote` ne contrôle pas la validité du jeton, il se fie à la
+   date d'expiration de son fichier ; une révocation n'est donc pas détectée avant cette date. Quitter
+   Claude Desktop (`Cmd+Q`), puis déplacer le fichier de jetons de l'entrée :
+   ```bash
+   mv ~/.mcp-auth/mcp-remote-v1/<hash>_tokens.json ~/.mcp-auth/mcp-remote-v1/tokens.json.bak
+   ```
+   (ne pas supprimer tout `~/.mcp-auth` : il sert à tous les serveurs gérés par `mcp-remote`).
+3. **Relancer** Claude Desktop et appeler un outil : le navigateur s'ouvre sur l'écran *Allow Access* (accès
+   révoqué) ou sur la page de connexion Salesforce (si la session du navigateur est fermée).
+
+Sans révocation ni suppression du cache, un jeton expiré (12 h) est renouvelé silencieusement par le
+refresh token, sans écran.
+
 ## Pièges rencontrés
 
 | Symptôme | Cause | Correction |
@@ -225,9 +283,17 @@ l'entrée `salesforce-hxl-cvermcp` et `scripts/sf-mcp-auth.py` fonctionnent comm
 
 ## Ce qui n'a pas été vérifié
 
-- Le **renouvellement automatique** du jeton après 12 h pour l'entrée HTA (un refresh token est
-  présent dans le cache de `mcp-remote`, mais le renouvellement n'a pas été observé).
-- Les outils `GetRelatedCasesOfAccountQueryAPI` et le Prompt Template Sharepoint via HTA.
+- ~~Le renouvellement automatique du jeton après 12 h~~ : **vérifié le 2026-12-21**. Après le
+  jeton émis le 2026-12-18 à 15:22 (expiré le 2026-12-19 à 03:22), `mcp-remote` a renouvelé le jeton
+  tout seul au démarrage suivant, sans nouvelle autorisation dans le navigateur (journal :
+  `Refreshed the access token before it expired`, nouveau jeton valable 12 h). Le refresh token
+  fonctionne donc au moins après quelques jours. Réglages de l'ECA générée par Agent Identity
+  (*App Authorization*) : refresh token **expiré après 30 jours d'inactivité** (« Expire refresh token if
+  not used for specific time », 30 jours), jeton d'accès Named User JWT de **12 heures**, IP Relaxation
+  « Enforce IP restrictions », Single Logout et High Assurance Session désactivés. Un usage au moins tous
+  les 30 jours suffit donc, a priori, à garder la connexion sans repasser par le navigateur.
+- ~~Les autres outils du serveur~~ : **vérifiés le 2026-12-21**. `GetRelatedCasesOfAccountQueryAPI`
+  (avec `Case` ajouté au scope) et le Prompt Template Sharepoint fonctionnent via l'entrée HTA.
 - Le connecteur **claude.ai** (identité « On a provider's server » avec secret, redirect
   `https://claude.ai/api/mcp/auth_callback`) : décrit par la documentation Salesforce mais non
   testé ici, faute de bouton d'ajout de connecteur dans l'interface utilisée.

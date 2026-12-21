@@ -248,6 +248,8 @@ Copier l'**Agent ID** (consumer key).
 doit correspondre à la redirect URL. Quitter Claude Desktop (`Cmd+Q`), le relancer : l'autorisation OAuth se
 fait au premier démarrage (parfois sans écran visible si la session Salesforce est ouverte). Les jetons sont
 gérés par `mcp-remote` (`~/.mcp-auth/`) : `scripts/sf-mcp-auth.py` n'est pas nécessaire pour cette entrée.
+Journal de l'entrée : `~/Library/Logs/Claude/mcp-server-salesforce-hta-cvermcp.log` (autorisations, renouvellements
+du jeton, appels d'outils ; horodatages en UTC).
 
 > L'URL du serveur est au format org-spécifique `.../mcp/v1/d/<ID_ORG>/custom/CVERMCPServer`
 > (l'ancienne forme sans `/d/<ID_ORG>/` répond encore mais n'est plus utilisée).
