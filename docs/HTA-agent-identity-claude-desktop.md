@@ -62,6 +62,21 @@ Quand on enregistre un agent, Salesforce :
 
 Résultat : l'agent agit avec **l'intersection** des droits de l'utilisateur et du scope.
 
+![Onglet Scopes de l'agent Claude_Desktop_HTA : accès de base bloqué, trois objets en lecture](images/hta-agent-scope.png)
+
+Exemple de scope (onglet *Scopes*, `Claude Desktop Scope`) :
+- **Accès de base** : *Objects not listed are blocked* — tout objet non listé est **bloqué** en création, lecture,
+  modification et suppression (316 objets ici), champs compris.
+- **Exceptions** (3 objets) : `Account`, `Contact` et `Case` sont en **lecture seule** (*Read: Allowed*, création,
+  modification et suppression bloquées), avec tous leurs champs.
+- Salesforce rappelle que **un scope ne peut que réduire l'accès, jamais l'augmenter** : l'agent n'obtient pas
+  plus que son utilisateur, même si une exception l'autorise. Certaines limites de Salesforce (création, modification,
+  suppression sur certains objets et champs) l'emportent aussi sur le scope.
+
+Ce fonctionnement « tout bloqué sauf exceptions » explique l'erreur `INVALID_TYPE` sur `Case` avant son ajout au
+scope (voir [Pièges rencontrés](#pièges-rencontrés)). Il explique aussi qu'un outil qui écrit des données (CRUD,
+`sobject-all`…) échouerait avec ce scope en lecture seule.
+
 Deux dimensions à choisir à l'enregistrement :
 
 | Choix | Options | Conséquence |
@@ -96,6 +111,20 @@ Claude Desktop
 | Scope | `Claude Desktop Scope` — doit contenir **`Case`** (et les objets utilisés par les outils) |
 | Serveur MCP | `https://api.salesforce.com/platform/mcp/v1/d/d7q00000cjailua1/custom/CVERMCPServer` |
 | Client MCP | `mcp-remote` 0.18.x (jetons dans `~/.mcp-auth/mcp-remote-v1/`) |
+
+![Page de l'Agent Identity Claude_Desktop_HTA dans le Headless Toolkit App](images/hta-agent-identity-overview.png)
+
+Page de l'agent dans le Headless Toolkit App (*Secure → Agent Identity*) : type d'agent *User*, authentification
+OAuth, accès limité par le scope `Claude Desktop Scope`, 1 utilisateur affecté, statut *Active* et redirect URL
+`http://localhost:8086/oauth/callback`. L'**Agent ID** affiché (en haut et dans la section *Authentication*) est la
+consumer key de l'ECA générée, utilisée comme `client_id` dans la configuration de `mcp-remote`. Les onglets
+*Assigned Users* et *Scopes* permettent d'ajuster qui utilise l'agent et ce qu'il peut atteindre.
+
+![Onglet Assigned Users de l'agent Claude_Desktop_HTA](images/hta-agent-assigned-users.png)
+
+Onglet *Assigned Users* : la liste des personnes qui peuvent utiliser l'agent (ici un seul utilisateur, avec son
+rôle et son statut). Comme le dit l'écran, *l'agent agit pour chaque utilisateur affecté et n'obtient jamais plus que
+l'accès de cet utilisateur*. Cette liste est liée au permission set de l'agent (visible dans l'onglet *Overview*).
 
 Le port **8086** évite le conflit avec `sf-mcp-auth.py` (8085). Il doit être identique dans la
 redirect URL de l'identité et dans l'argument de `mcp-remote`.
@@ -363,6 +392,16 @@ refresh token, sans écran.
 | Erreur de redirect | Une identité n'accepte qu'une redirect URL ; port différent de celui de `mcp-remote` | Aligner le port et le chemin `/oauth/callback`. |
 | Secret demandé | Identité enregistrée « On a provider's server » | Utiliser « On a user's local machine » pour un client local (pas de secret). |
 | 401 sur un serveur MCP | Jeton Bearer expiré (~12 h) pour les entrées en `--header` | Relancer `scripts/sf-mcp-auth.py` ; l'entrée HTA utilise un refresh token via `mcp-remote`. |
+
+### Illustration : objet absent du scope de l'agent
+
+![Erreur INVALID_TYPE dans Claude Desktop : l'objet Case n'est pas dans le scope de l'agent](images/hta-scope-case-error.png)
+
+Dans Claude Desktop, l'appel de l'outil via `salesforce-hta-cvermcp` (visible dans le panneau *Context*) échoue :
+la requête `SELECT Status, Description, AccountId FROM Case WHERE AccountId = :accountId` renvoie
+`sObject type 'Case' is not supported` (`INVALID_TYPE`). L'objet `Case` existe et l'utilisateur y a accès, mais il
+n'est pas dans le **scope** de l'agent `Claude_Desktop_HTA` : l'agent ne peut pas dépasser son scope, même si
+l'utilisateur en a le droit. Après l'ajout de `Case` au scope, la même question aboutit sans erreur.
 
 ## Ce qui n'a pas été vérifié
 
