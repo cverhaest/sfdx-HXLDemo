@@ -108,6 +108,7 @@ sequenceDiagram
     actor User as Utilisateur
     participant CD as Claude Desktop
     participant MR as mcp-remote<br/>(salesforce-hta-cvermcp)
+    participant B as Navigateur
     participant SF as Salesforce<br/>(autorisation OAuth)
     participant MCP as CVERMCPServer<br/>(serveur MCP hébergé)
 
@@ -115,10 +116,22 @@ sequenceDiagram
     CD->>MR: Démarre le serveur MCP (npx mcp-remote)
     MR->>MR: Client OAuth statique = Agent ID, callback http://127.0.0.1:8086
     MR->>SF: Découvre le serveur d'autorisation
-    MR->>SF: /authorize (PKCE, scope mcp_api refresh_token offline_access)
+    MR->>B: Ouvre /authorize (PKCE, scope mcp_api refresh_token offline_access)
+    B->>SF: Requête /authorize
     SF->>SF: Vérifie l'identité d'agent, le permission set, le scope
-    SF-->>MR: Code d'autorisation → http://localhost:8086/oauth/callback
-    MR->>SF: Échange du code contre un jeton (12 h + refresh token)
+    alt Aucune session Salesforce dans le navigateur
+        SF-->>B: Page de connexion Salesforce
+        User->>B: Saisit ses identifiants (MFA, SSO…)
+        B->>SF: Authentification de l'utilisateur
+    end
+    alt Agent pas encore autorisé (1re connexion ou accès révoqué)
+        SF-->>B: Écran « Allow Access »
+        User->>B: Clique sur Allow
+        B->>SF: Autorisation accordée
+    end
+    SF-->>B: Redirection vers http://localhost:8086/oauth/callback?code=…
+    B->>MR: Code d'autorisation (serveur local de mcp-remote)
+    MR->>SF: Échange du code + code_verifier contre un jeton (12 h + refresh token)
     MR->>MCP: initialize, tools/list, prompts/list, resources/list
     User->>CD: « Résumé du compte … »
     CD->>MR: tools/call
@@ -126,8 +139,13 @@ sequenceDiagram
     MCP-->>CD: Résultat + ressource ui:// (widget HXL)
 ```
 
-Si l'utilisateur est déjà connecté à Salesforce dans le navigateur et a déjà autorisé l'agent,
-l'autorisation se fait **sans écran visible**.
+Selon l'état, trois cas se présentent (les deux blocs `alt` du schéma sont facultatifs) :
+- **Session Salesforce ouverte et agent déjà autorisé** : aucun écran, le navigateur s'ouvre et se referme.
+- **Session fermée** : page de connexion Salesforce (observé le 2026-12-21 après révocation et vidage du cache).
+- **Agent pas encore autorisé ou accès révoqué** : écran « Allow Access ».
+
+Aux démarrages suivants, tant que le refresh token est valable, `mcp-remote` renouvelle le jeton **sans navigateur**
+(voir [Forcer une nouvelle connexion](#forcer-une-nouvelle-connexion-test-dépannage-changement-dutilisateur)).
 
 ## Pourquoi « On a user's local machine » (et la voie connecteur théorique)
 
