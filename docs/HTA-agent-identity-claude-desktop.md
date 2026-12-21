@@ -21,7 +21,8 @@ Pour aller plus loin, la référence officielle Salesforce :
 | **Agent Identity** | Menu *Secure → Agent Identity* du HTA : donne à chaque agent tiers sa propre identité Salesforce. |
 | **Agent Access / Scope** | Ce que l'agent peut atteindre : un *scope* limite l'agent **dans les droits de l'utilisateur** qui l'autorise. |
 | **Agent Tracing (bêta)** | Suivi de l'activité de l'agent (appels d'outils), stocké dans Data 360. |
-| **HXL** — Headless Experience Layer | Plateforme de widgets (cartes, tableaux…) que les agents peuvent renvoyer à la place de texte. **HXL est un sous-ensemble de HTA** : il est fourni avec l'enregistrement, sans configuration. |
+| **HXL** — Headless Experience Layer | Plateforme de widgets (cartes, tableaux…) que les agents peuvent renvoyer à la place de texte. **HXL est un sous-ensemble de HTA** : la capacité de rendu est incluse avec l'enregistrement de l'agent (rien à activer côté plateforme), mais **les widgets eux-mêmes restent à construire** pour chaque cas d'usage (Lightning Types, renderer, widget `uiWidgets`, ressource `ui://` déclarée sur le serveur MCP) : voir [`HXL-widget-rendering-external-agent.md`](HXL-widget-rendering-external-agent.md). |
+| **Agent confidentiel / public** | Termes OAuth 2.0 : un agent **confidentiel** tourne sur un serveur du fournisseur (ex. claude.ai) et peut garder un secret, donc reçoit un *consumer secret* ; un agent **public** tourne sur la machine de l'utilisateur (ex. Claude Code, `mcp-remote`), ne peut pas protéger un secret, donc n'en a pas et s'appuie sur PKCE. |
 | **Agent tiers** | Agent construit hors Salesforce : Claude Desktop, Claude Code, ChatGPT, etc. Les agents Agentforce de premier niveau ne s'enregistrent pas dans le HTA. |
 
 ## Ce que change Agent Identity par rapport à l'ECA
