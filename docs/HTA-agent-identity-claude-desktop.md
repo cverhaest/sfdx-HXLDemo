@@ -20,7 +20,7 @@ Pour aller plus loin, la référence officielle Salesforce :
 | **HTA** — Headless Toolkit App | Application Salesforce (App Launcher) pour enregistrer, borner et observer les agents tiers. |
 | **Agent Identity** | Menu *Secure → Agent Identity* du HTA : donne à chaque agent tiers sa propre identité Salesforce. |
 | **Agent Access / Scope** | Ce que l'agent peut atteindre : un *scope* limite l'agent **dans les droits de l'utilisateur** qui l'autorise. |
-| **Agent Tracing (bêta)** | Suivi de l'activité de l'agent (appels d'outils), stocké dans Data 360. |
+| **Agent Tracing (bêta)** | Suivi de l'activité de l'agent (appels d'outils), stocké dans Data 360. D'après la documentation Salesforce ; **ce que cela apporte de plus que les traces standard n'a pas encore été testé** (voir [Ce qui n'a pas été vérifié](#ce-qui-na-pas-été-vérifié)). |
 | **HXL** — Headless Experience Layer | Plateforme de widgets (cartes, tableaux…) que les agents peuvent renvoyer à la place de texte. **HXL est un sous-ensemble de HTA** : la capacité de rendu est incluse avec l'enregistrement de l'agent (rien à activer côté plateforme), mais **les widgets eux-mêmes restent à construire** pour chaque cas d'usage (Lightning Types, renderer, widget `uiWidgets`, ressource `ui://` déclarée sur le serveur MCP) : voir [`HXL-widget-rendering-external-agent.md`](HXL-widget-rendering-external-agent.md). |
 | **Agent confidentiel / public** | Termes OAuth 2.0 : un agent **confidentiel** tourne sur un serveur du fournisseur (ex. claude.ai) et peut garder un secret, donc reçoit un *consumer secret* ; un agent **public** tourne sur la machine de l'utilisateur (ex. Claude Code, `mcp-remote`), ne peut pas protéger un secret, donc n'en a pas et s'appuie sur PKCE. |
 | **Agent tiers** | Agent construit hors Salesforce : Claude Desktop, Claude Code, ChatGPT, etc. Les agents Agentforce de premier niveau ne s'enregistrent pas dans le HTA. |
@@ -36,7 +36,7 @@ héberge cette fonction, avec Agent Access, Agent Tracing et les autres capacit�
 | Création de l'ECA | Manuelle | **Automatique** (le HTA crée et configure l'ECA) |
 | Identité de l'agent | Non (requêtes indiscernables d'une intégration système) | **Oui** : Salesforce distingue l'agent d'une personne ou d'une intégration |
 | Limitation d'accès | Droits de l'utilisateur, sans autre restriction | Droits de l'utilisateur **toujours appliqués**, qu'un **scope** par agent peut **restreindre** (jamais élargir). Un permission set optionnel choisit *quels utilisateurs* peuvent utiliser l'agent. |
-| Traçabilité | Non | Agent Tracing (bêta) |
+| Traçabilité | Traces Salesforce standard seulement (voir ci-dessous), sans lien avec un agent | Mêmes traces, **rattachées à l'identité de l'agent**, + Agent Tracing (bêta, non testé ici) |
 | Serveurs MCP hébergés | Ne suffit plus pour les nouveaux serveurs | **Requis** par les serveurs MCP récents |
 | Autres capacités | Serveur Headless 360 MCP (bêta) | Salesforce MCP Server, Metadata Grounding, UI sémantique, HXL |
 | Usage conseillé | Intégrations système, applications sur mesure | **Agents tiers** |
@@ -226,7 +226,7 @@ serveur `CVERMCPServer` et avec les mêmes outils. Cela permet de montrer ce qui
 | **Validité** | ~12 h, puis erreur 401 jusqu'à la relance du script et au redémarrage de Claude Desktop | Jeton d'accès ~12 h + refresh token (renouvellement automatique non encore vérifié) |
 | **Identité de l'agent** | Aucune : les requêtes ressemblent à celles de l'utilisateur ou d'une intégration | `Claude_Desktop_HTA` : Salesforce sait quel agent agit pour quel utilisateur |
 | **Périmètre** | Tous les droits de l'utilisateur | Droits de l'utilisateur **limités par le scope** de l'agent |
-| **Traçabilité** | Aucune | Agent Tracing (bêta) |
+| **Traçabilité** | Traces Salesforce habituelles selon les outils appelés (sur les objets touchés, appels API, exécutions Apex…), **non rattachées à un agent** : elles ressemblent à celles de l'utilisateur | Mêmes traces, mais **attribuées à `Claude_Desktop_HTA` agissant pour l'utilisateur** ; en plus, Agent Tracing (bêta, **non testé ici**) |
 | **Secret client** | Non (PKCE) | Non (client public, PKCE) |
 | **Statut côté Salesforce** | Mécanisme ECA : fonctionne encore aujourd'hui sur ce serveur, mais l'ECA seule ne suffit plus pour les serveurs MCP hébergés récents | Mécanisme **requis** pour ces serveurs |
 
