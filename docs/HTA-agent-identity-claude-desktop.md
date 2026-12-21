@@ -128,6 +128,70 @@ sequenceDiagram
 Si l'utilisateur est déjà connecté à Salesforce dans le navigateur et a déjà autorisé l'agent,
 l'autorisation se fait **sans écran visible**.
 
+## Pourquoi « On a user's local machine » (et la voie connecteur théorique)
+
+### Ce que nous avons fait, et pourquoi
+
+L'identité `Claude_Desktop_HTA` a d'abord été enregistrée en **« On a provider's server »**, avec la redirect URL de
+claude.ai (`https://claude.ai/api/mcp/auth_callback`) et un consumer secret. Elle a ensuite été **modifiée en
+« On a user's local machine »**, avec la redirect URL `http://localhost:8086/oauth/callback`, pour deux raisons :
+
+1. **Pas de bouton pour créer un connecteur.** Dans la version de Claude Desktop utilisée (*Settings → Plugins*, filtre
+   *Connectors*), aucune option « Add custom connector » n'était disponible : la configuration prévue pour claude.ai
+   (voir ci-dessous) était donc inaccessible.
+2. **Une identité n'accepte qu'une seule redirect URL.** Pour passer par le fichier `claude_desktop_config.json`, c'est
+   `mcp-remote` qui joue le rôle de client OAuth sur la machine : il attend le retour d'autorisation sur un port local
+   (`http://localhost:8086/oauth/callback`), pas sur claude.ai.
+
+Conséquence : l'agent devient un **client public**. Salesforce considère qu'un agent qui tourne sur la machine de
+l'utilisateur ne peut pas stocker un secret en sécurité (son exemple est Claude Code). Il n'y a donc **plus de
+consumer secret** ; la sécurité repose sur **PKCE**, sur la redirect URL enregistrée et sur la connexion de
+l'utilisateur à Salesforce.
+
+### Ce qui se passerait avec un connecteur (voie décrite par la documentation Salesforce, non testée)
+
+Pour un agent « On a provider's server » comme claude.ai (agent confidentiel) :
+
+1. **Salesforce** : enregistrer l'agent avec *On a provider's server*, authentification *With Salesforce (OAuth)*,
+   redirect URL `https://claude.ai/api/mcp/auth_callback`, puis copier la **consumer key et le consumer secret**
+   (*Agent Identity → agent → Consumer Key and Secret → View in Setup*, réauthentification demandée).
+2. **Claude** (compte administrateur ou personnel selon l'offre) : *Connectors → Add custom connector* avec un nom
+   (ex. « Salesforce »), l'**URL du serveur MCP**, puis dans *Advanced settings* l'**OAuth Client ID** (consumer key) et
+   l'**OAuth Client Secret** ; laisser *Managed authorization* désactivé et vérifier que *Browser sign-in* est activé.
+3. **Chaque utilisateur** : *Settings → Connectors →* connecter « Salesforce » et se connecter à Salesforce.
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor User as Utilisateur
+    participant Claude as Claude (claude.ai / Desktop)<br/>serveur du fournisseur
+    participant SF as Salesforce<br/>(autorisation OAuth)
+    participant MCP as Serveur MCP Salesforce
+
+    User->>Claude: Connecte le connecteur « Salesforce »
+    Claude->>SF: /authorize (client ID = consumer key)
+    SF-->>User: Page de connexion / « Allow Access »
+    User->>SF: Se connecte et autorise l'agent
+    SF-->>Claude: Code → https://claude.ai/api/mcp/auth_callback
+    Claude->>SF: Échange du code + consumer secret
+    SF-->>Claude: Jeton d'accès + refresh token
+    Claude->>MCP: Appels d'outils au nom de l'utilisateur
+```
+
+| | Voie connecteur (*provider's server*) | Voie fichier de config (*local machine*, utilisée ici) |
+|---|---|---|
+| Redirect URL | `https://claude.ai/api/mcp/auth_callback` | `http://localhost:8086/oauth/callback` |
+| Secret | **Oui** (consumer secret, stocké par le fournisseur) | **Non** (client public, PKCE) |
+| Qui échange le code et conserve les jetons | Le fournisseur (claude.ai) | `mcp-remote`, sur la machine (`~/.mcp-auth/`) |
+| Origine des appels vers Salesforce | Serveurs du fournisseur | La machine de l'utilisateur |
+| Configuration côté utilisateur | Aucune dans le fichier de config ; connexion dans *Connectors* | Entrée dans `claude_desktop_config.json` |
+| Statut | Décrite par la documentation, **non testée** ici | **Testée et validée** |
+
+Points à vérifier si la voie connecteur est un jour utilisée (hypothèses, non testées) : l'origine des appels n'étant plus
+la machine de l'utilisateur, le réglage *IP Relaxation = Enforce IP restrictions* de l'ECA générée pourrait avoir un
+effet ; et il faudrait enregistrer une **seconde identité** (une identité ne peut avoir qu'une redirect URL), par exemple
+`Claude_AI_Connector_HTA`, en laissant `Claude_Desktop_HTA` pour la voie locale.
+
 ## Comparatif des deux entrées de Claude Desktop
 
 Le fichier `claude_desktop_config.json` contient volontairement **les deux méthodes**, vers le même
