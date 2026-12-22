@@ -252,7 +252,7 @@ serveur `CVERMCPServer` et avec les mêmes outils. Cela permet de montrer ce qui
 | **Qui exécute l'OAuth** | Le script `scripts/sf-mcp-auth.py` | `mcp-remote`, à chaque démarrage |
 | **Ce que contient la config** | Un jeton Bearer en clair (`--header Authorization:Bearer …`) | Le client ID (Agent ID) et le port local, **aucun jeton** |
 | **Obtention du jeton** | En amont, en lançant le script | À l'exécution, par un flux OAuth PKCE dans le navigateur |
-| **Validité** | ~12 h, puis erreur 401 jusqu'à la relance du script et au redémarrage de Claude Desktop | Jeton d'accès ~12 h + refresh token (renouvellement automatique non encore vérifié) |
+| **Validité** | ~12 h, puis erreur 401 jusqu'à la relance du script et au redémarrage de Claude Desktop | Jeton d'accès ~12 h + refresh token (30 jours d'inactivité) ; renouvellement automatique par `mcp-remote`, vérifié le 2026-12-21 |
 | **Identité de l'agent** | Aucune : les requêtes ressemblent à celles de l'utilisateur ou d'une intégration | `Claude_Desktop_HTA` : Salesforce sait quel agent agit pour quel utilisateur |
 | **Périmètre** | Tous les droits de l'utilisateur | Droits de l'utilisateur **limités par le scope** de l'agent |
 | **Traçabilité** | Traces Salesforce habituelles selon les outils appelés (sur les objets touchés, appels API, exécutions Apex…), **non rattachées à un agent** : elles ressemblent à celles de l'utilisateur | Mêmes traces, mais **attribuées à `Claude_Desktop_HTA` agissant pour l'utilisateur** ; en plus, Agent Tracing (bêta, **non testé ici**) |
@@ -403,9 +403,9 @@ la requête `SELECT Status, Description, AccountId FROM Case WHERE AccountId = :
 n'est pas dans le **scope** de l'agent `Claude_Desktop_HTA` : l'agent ne peut pas dépasser son scope, même si
 l'utilisateur en a le droit. Après l'ajout de `Case` au scope, la même question aboutit sans erreur.
 
-## Ce qui n'a pas été vérifié
+## Ce qui a été vérifié
 
-- ~~Le renouvellement automatique du jeton après 12 h~~ : **vérifié le 2026-12-21**. Après le
+- **Le renouvellement automatique du jeton après 12 h** (vérifié le 2026-12-21). Après le
   jeton émis le 2026-12-18 à 15:22 (expiré le 2026-12-19 à 03:22), `mcp-remote` a renouvelé le jeton
   tout seul au démarrage suivant, sans nouvelle autorisation dans le navigateur (journal :
   `Refreshed the access token before it expired`, nouveau jeton valable 12 h). Le refresh token
@@ -414,8 +414,11 @@ l'utilisateur en a le droit. Après l'ajout de `Case` au scope, la même questio
   not used for specific time », 30 jours), jeton d'accès Named User JWT de **12 heures**, IP Relaxation
   « Enforce IP restrictions », Single Logout et High Assurance Session désactivés. Un usage au moins tous
   les 30 jours suffit donc, a priori, à garder la connexion sans repasser par le navigateur.
-- ~~Les autres outils du serveur~~ : **vérifiés le 2026-12-21**. `GetRelatedCasesOfAccountQueryAPI`
+- **Les autres outils du serveur** (vérifiés le 2026-12-21). `GetRelatedCasesOfAccountQueryAPI`
   (avec `Case` ajouté au scope) et le Prompt Template Sharepoint fonctionnent via l'entrée HTA.
+
+## Ce qui n'a pas été vérifié
+
 - Le connecteur **claude.ai** (identité « On a provider's server » avec secret, redirect
   `https://claude.ai/api/mcp/auth_callback`) : décrit par la documentation Salesforce mais non
   testé ici, faute de bouton d'ajout de connecteur dans l'interface utilisée.
