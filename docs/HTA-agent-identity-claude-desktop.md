@@ -392,6 +392,7 @@ refresh token, sans écran.
 | Erreur de redirect | Une identité n'accepte qu'une redirect URL ; port différent de celui de `mcp-remote` | Aligner le port et le chemin `/oauth/callback`. |
 | Secret demandé | Identité enregistrée « On a provider's server » | Utiliser « On a user's local machine » pour un client local (pas de secret). |
 | 401 sur un serveur MCP | Jeton Bearer expiré (~12 h) pour les entrées en `--header` | Relancer `scripts/sf-mcp-auth.py` ; l'entrée HTA utilise un refresh token via `mcp-remote`. |
+| 403 `Agentic identity is required to connect to this server` (exemple : `salesforce-datacloud-headless`) | Salesforce peut exiger qu'un client OAuth soit **enregistré comme agent** (HTA / Agent Identity) pour accéder à certains serveurs MCP. Un jeton d'ECA ordinaire est valide (pas de 401, PKCE réussi, scopes `mcp_api` et `refresh_token`) mais insuffisant. | Enregistrer le client dans HTA (*Secure → Agent Identity*) et utiliser cet Agent ID. Voir ci-dessous. |
 
 ### Illustration : objet absent du scope de l'agent
 
@@ -402,6 +403,20 @@ la requête `SELECT Status, Description, AccountId FROM Case WHERE AccountId = :
 `sObject type 'Case' is not supported` (`INVALID_TYPE`). L'objet `Case` existe et l'utilisateur y a accès, mais il
 n'est pas dans le **scope** de l'agent `Claude_Desktop_HTA` : l'agent ne peut pas dépasser son scope, même si
 l'utilisateur en a le droit. Après l'ajout de `Case` au scope, la même question aboutit sans erreur.
+
+### Agent Identity exigée pour certains serveurs MCP (observé le 2026-12-22)
+
+Salesforce peut obliger à configurer une Agent Identity pour accéder à certains serveurs MCP. La vérification est faite
+**serveur par serveur** : sur la même org (datacloud.demo), la même ECA est acceptée par `sobject-all`,
+`data-cloud-queries`, `data360` et `metadata-experts`, mais refusée par d'autres serveurs, plus récents. Exemple
+observé avec `salesforce-datacloud-headless` : le jeton ECA est valide, mais le serveur répond 403 `Agentic identity is
+required to connect to this server`.
+
+Cela rejoint le calendrier Salesforce : plus de nouvelle connexion ECA vers les serveurs MCP hébergés récents. Les
+serveurs qui acceptent aujourd'hui l'ECA ne le feront pas forcément dans la durée.
+
+Non vérifié : si une identité HTA (par exemple `Claude_Desktop_HTA`) suffit pour un serveur de ce type, et si son scope
+doit couvrir des objets particuliers.
 
 ## Ce qui a été vérifié
 
