@@ -392,7 +392,7 @@ refresh token, sans écran.
 | Erreur de redirect | Une identité n'accepte qu'une redirect URL ; port différent de celui de `mcp-remote` | Aligner le port et le chemin `/oauth/callback`. |
 | Secret demandé | Identité enregistrée « On a provider's server » | Utiliser « On a user's local machine » pour un client local (pas de secret). |
 | 401 sur un serveur MCP | Jeton Bearer expiré (~12 h) pour les entrées en `--header` | Relancer `scripts/sf-mcp-auth.py` ; l'entrée HTA utilise un refresh token via `mcp-remote`. |
-| 403 `Agentic identity is required to connect to this server` (exemple : `salesforce-datacloud-headless`) | Salesforce peut exiger qu'un client OAuth soit **enregistré comme agent** (HTA / Agent Identity) pour accéder à certains serveurs MCP. Un jeton d'ECA ordinaire est valide (pas de 401, PKCE réussi, scopes `mcp_api` et `refresh_token`) mais insuffisant. | Enregistrer le client dans HTA (*Secure → Agent Identity*) et utiliser cet Agent ID. Voir ci-dessous. |
+| 403 `Agentic identity is required to connect to this server` (exemple : « Salesforce MCP Server ») | Salesforce peut exiger qu'un client OAuth soit **enregistré comme agent** (HTA / Agent Identity) pour accéder à certains serveurs MCP. Un jeton d'ECA ordinaire est valide (pas de 401, PKCE réussi, scopes `mcp_api` et `refresh_token`) mais insuffisant. | Enregistrer le client dans HTA (*Secure → Agent Identity*) et utiliser cet Agent ID. Voir ci-dessous. |
 
 ### Illustration : objet absent du scope de l'agent
 
@@ -409,7 +409,7 @@ l'utilisateur en a le droit. Après l'ajout de `Case` au scope, la même questio
 Salesforce peut obliger à configurer une Agent Identity pour accéder à certains serveurs MCP. La vérification est faite
 **serveur par serveur** : sur la même org (datacloud.demo), la même ECA est acceptée par `sobject-all`,
 `data-cloud-queries`, `data360` et `metadata-experts`, mais refusée par d'autres serveurs, plus récents. Exemple
-observé avec `salesforce-datacloud-headless` : le jeton ECA est valide, mais le serveur répond 403 `Agentic identity is
+observé avec le « Salesforce MCP Server » : le jeton ECA est valide, mais le serveur répond 403 `Agentic identity is
 required to connect to this server`.
 
 Cela rejoint le calendrier Salesforce : plus de nouvelle connexion ECA vers les serveurs MCP hébergés récents. Les
