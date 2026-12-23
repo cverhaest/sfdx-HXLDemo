@@ -1,0 +1,15 @@
+{
+  "required" : [ "Input_Country" ],
+  "unevaluatedProperties" : false,
+  "properties" : {
+    "Input_Country" : {
+      "title" : "Input_Country",
+      "description" : "The country for which you need to search for data",
+      "lightning:type" : "lightning__textType",
+      "lightning:isPII" : false,
+      "copilotAction:isUserInput" : true
+    }
+  },
+  "lightning:type" : "lightning__objectType",
+  "lightning:textIndexed" : true
+}

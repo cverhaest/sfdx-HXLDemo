@@ -1,0 +1,22 @@
+{
+  "required" : [ "Input:Search_terms", "citationMode" ],
+  "unevaluatedProperties" : false,
+  "properties" : {
+    "Input:Search_terms" : {
+      "title" : "Search_terms",
+      "description" : "The terms you want to be search in the Salesforce Files.",
+      "lightning:type" : "lightning__textType",
+      "lightning:isPII" : false,
+      "copilotAction:isUserInput" : false
+    },
+    "citationMode" : {
+      "title" : "Citation Mode",
+      "description" : "Select Citation Mode",
+      "lightning:type" : "lightning__textType",
+      "lightning:isPII" : false,
+      "copilotAction:isUserInput" : false
+    }
+  },
+  "lightning:type" : "lightning__objectType",
+  "lightning:textIndexed" : true
+}

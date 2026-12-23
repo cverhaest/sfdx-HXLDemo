@@ -1,0 +1,25 @@
+{
+  "required" : [ "Input:AccountInput" ],
+  "unevaluatedProperties" : false,
+  "properties" : {
+    "Input:AccountInput" : {
+      "title" : "AccountInput",
+      "description" : "Salesforce Account record used to perform sentiment analysis on related cases.",
+      "lightning:type" : "lightning__recordInfoType",
+      "lightning:sObjectInfo" : {
+        "apiName" : "Account"
+      },
+      "lightning:isPII" : false,
+      "copilotAction:isUserInput" : false
+    },
+    "citationMode" : {
+      "title" : "Citation Mode",
+      "description" : "Select Citation Mode",
+      "lightning:type" : "lightning__textType",
+      "lightning:isPII" : false,
+      "copilotAction:isUserInput" : false
+    }
+  },
+  "lightning:type" : "lightning__objectType",
+  "lightning:textIndexed" : true
+}

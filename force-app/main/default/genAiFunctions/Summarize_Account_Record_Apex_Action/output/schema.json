@@ -1,0 +1,15 @@
+{
+  "unevaluatedProperties" : false,
+  "properties" : {
+    "accountSummary" : {
+      "title" : "Account Summary",
+      "description" : "Generated account summary (account name + summary text) using a custom Lightning Type and uiWidget",
+      "lightning:type" : "c__AccountSummary",
+      "lightning:isPII" : false,
+      "copilotAction:isDisplayable" : true,
+      "copilotAction:isUsedByPlanner" : true,
+      "copilotAction:useHydratedPrompt" : false
+    }
+  },
+  "lightning:type" : "lightning__objectType"
+}

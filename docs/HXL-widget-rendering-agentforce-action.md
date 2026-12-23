@@ -61,6 +61,48 @@ le `renderer.json` qui redirige vers le widget `@widget/c/accountSummaryWidget`.
 
 > Mnémotechnique : **le Data Type décrit la donnée, l'Output Rendering choisit le rendu.**
 
+## ⚠️ Point de vigilance — nouveau Agent Builder (Agent Script)
+
+Dans les agents créés avec le **nouveau builder** (ex. `Architects_Employee_Agent_New`),
+il n'y a plus deux champs distincts : l'action est déclarée dans le script de l'agent
+et un seul attribut fait à la fois le typage et le choix du rendu,
+`complex_data_type_name` (sous `outputs` de l'action, dans le sous-agent).
+
+| Valeur de `complex_data_type_name` | Résultat |
+|---|---|
+| `@apexClassType/c__AccountSummary` | ❌ type Apex brut, **pas de renderer** → texte brut |
+| `c__AccountSummary` | ✅ Custom Lightning Type → renderer → **Card HXL** |
+
+```
+outputs:
+    "accountSummary": object
+        is_displayable: True
+        filter_from_agent: False
+        complex_data_type_name: "c__AccountSummary"   # et non "@apexClassType/c__AccountSummary"
+```
+
+**Symptôme** : l'action est bien appelée (trace : `Summarize Account Record Apex Action`
+puis `show tool results`) et l'Apex renvoie un `AccountSummary` correct, mais la réponse
+est du texte (markdown `**` littéral, phrases ajoutées) au lieu de la Card. Les
+métadonnées HXL (Lightning Types, widget, Apex) sont alors **intactes** : ne pas les
+chercher.
+
+**Pourquoi c'est un piège** : le nouveau builder reprend l'action avec le type
+`@apexClassType/...` dans chaque nouvelle version, sans prévenir. Une version créée
+sans cette correction (ou une régénération de l'action) fait disparaître la Card, sans
+aucune modification de votre part. L'ancien agent classique (`Architects_Employee_Agent`)
+et la `GenAiFunction` maître utilisent déjà `c__AccountSummary`.
+
+**Vérification rapide** : onglet *Agent Script* de la version → sous-agent
+`Salesforce_CRM_Account_Summary_HEL` → `Summarize_Account_Record_Apex_Action` →
+`outputs` → `complex_data_type_name`. Hors de l'org, le même contrôle se fait sur
+`genAiPlannerBundles/<agent>/localActions/*/Summarize_Account_Record_Apex_Action_*/output/schema.json`
+(clé `lightning:type`, après `sf project retrieve start -m GenAiPlannerBundle:<agent>`).
+
+Constaté le 2026-12-23 : v5 à v11 avaient le type brut ; corrigé en **v12**.
+Faux pistes écartées : modèle (`GPT 5.6 Luna`), `streaming: True`, version active de
+l'agent, métadonnées du widget.
+
 ## Chaîne d'artefacts
 
 ```
@@ -79,7 +121,8 @@ uiWidgets/accountSummaryWidget (schema.json + accountSummaryWidget.json)
 
 - La décision de rendu vit **côté org** (config de l'agent action), pas dans les
   fichiers locaux du projet — c'est pourquoi republier/réactiver une version ne
-  changeait rien tant que l'Output Rendering n'était pas corrigé.
+  changeait rien tant que l'Output Rendering n'était pas corrigé (nouveau builder :
+  `complex_data_type_name`, voir le point de vigilance ci-dessus).
 - Le corps `summary` est un blob texte issu du prompt template ; le structurer
   (ex. sous-cartes Sales Orders / Invoices) nécessiterait de renvoyer des données
   structurées (liste d'objets) et d'enrichir le widget en conséquence.

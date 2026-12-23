@@ -1,0 +1,752 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<GenAiPlannerBundle xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description>Automate common business tasks and assist users in their flow of work. Agentforce Employee Agent can search knowledge articles and other data sources. Customize it further to meet your employees&apos; business needs.</description>
+    <localTopicLinks>
+        <genAiPluginName>Activities_and_Restaurants_Management_16jJ6000000Gov2</genAiPluginName>
+    </localTopicLinks>
+    <localTopicLinks>
+        <genAiPluginName>Car_Dealership_Service_Contract_Management_16jJ6000000Gov2</genAiPluginName>
+    </localTopicLinks>
+    <localTopicLinks>
+        <genAiPluginName>Contract_Management_16jJ6000000Gov2</genAiPluginName>
+    </localTopicLinks>
+    <localTopicLinks>
+        <genAiPluginName>Customer_Management_16jJ6000000Gov2</genAiPluginName>
+    </localTopicLinks>
+    <localTopicLinks>
+        <genAiPluginName>Data_Access_Management_16jJ6000000Gov2</genAiPluginName>
+    </localTopicLinks>
+    <localTopicLinks>
+        <genAiPluginName>Data_Graph_Status_16jJ6000000Gov2</genAiPluginName>
+    </localTopicLinks>
+    <localTopicLinks>
+        <genAiPluginName>Documentation_Management0_16jJ6000000Gov2</genAiPluginName>
+    </localTopicLinks>
+    <localTopicLinks>
+        <genAiPluginName>Flight_Management_16jJ6000000Gov2</genAiPluginName>
+    </localTopicLinks>
+    <localTopicLinks>
+        <genAiPluginName>OOTBSingleRecordSummary_16jJ6000000Gov2</genAiPluginName>
+    </localTopicLinks>
+    <localTopicLinks>
+        <genAiPluginName>Product_Management_16jJ6000000Gov2</genAiPluginName>
+    </localTopicLinks>
+    <localTopicLinks>
+        <genAiPluginName>Relief_Schedule_Management_16jJ6000000Gov2</genAiPluginName>
+    </localTopicLinks>
+    <localTopicLinks>
+        <genAiPluginName>Salesforce_CRM_Account_Summary_HEL_16jJ6000000Gov2</genAiPluginName>
+    </localTopicLinks>
+    <localTopicLinks>
+        <genAiPluginName>Sentiment_Analysis_16jJ6000000Gov2</genAiPluginName>
+    </localTopicLinks>
+    <localTopicLinks>
+        <genAiPluginName>ambiguous_question_16jJ6000000Gov2</genAiPluginName>
+    </localTopicLinks>
+    <localTopicLinks>
+        <genAiPluginName>off_topic_16jJ6000000Gov2</genAiPluginName>
+    </localTopicLinks>
+    <localTopicLinks>
+        <genAiPluginName>topic_selector_16jJ6000000Gov2</genAiPluginName>
+    </localTopicLinks>
+    <localTopics>
+        <fullName>Salesforce_CRM_Account_Summary_HEL_16jJ6000000Gov2</fullName>
+        <canEscalate>false</canEscalate>
+        <description>Provides a detailed summary of a Salesforce CRM Account record based on user requests. Display the summary using a uiWidget (HXL: Headless Experience Layer)
+Your job is only to generate a comprehensive summary of the Salesforce CRM Account record by using the provided data and tools. Do not address inquiries outside this scope.</description>
+        <developerName>Salesforce_CRM_Account_Summary_HEL_16jJ6000000Gov2</developerName>
+        <genAiPluginInstructions>
+            <description>You are an AI Agent.</description>
+            <developerName>instruction0_179J6000000XkhS</developerName>
+            <language>en_US</language>
+            <masterLabel>instruction0_179J6000000XkhS</masterLabel>
+            <sortOrder>1</sortOrder>
+        </genAiPluginInstructions>
+        <language>en_US</language>
+        <localActionLinks>
+            <functionName>QueryRecords_179J6000000XkhS</functionName>
+        </localActionLinks>
+        <localActionLinks>
+            <functionName>IdentifyObjectByName_179J6000000XkhS</functionName>
+        </localActionLinks>
+        <localActionLinks>
+            <functionName>IdentifyRecordByName_179J6000000XkhS</functionName>
+        </localActionLinks>
+        <localActionLinks>
+            <functionName>Summarize_Account_Record_Apex_Action_179J6000000XkhS</functionName>
+        </localActionLinks>
+        <localActions>
+            <fullName>Summarize_Account_Record_Apex_Action_179J6000000XkhS</fullName>
+            <description>Summarizes an Account using the Account Record Summary prompt template and returns an AccountSummary.</description>
+            <developerName>Summarize_Account_Record_Apex_Action_179J6000000XkhS</developerName>
+            <invocationTarget>AccountSummaryAction</invocationTarget>
+            <invocationTargetType>apex</invocationTargetType>
+            <isConfirmationRequired>false</isConfirmationRequired>
+            <isIncludeInProgressIndicator>true</isIncludeInProgressIndicator>
+            <localDeveloperName>Summarize_Account_Record_Apex_Action</localDeveloperName>
+            <masterLabel>Summarize Account Record Apex Action</masterLabel>
+            <progressIndicatorMessage>Summarizing...</progressIndicatorMessage>
+            <source>Summarize_Account_Record_Apex_Action</source>
+        </localActions>
+        <localActions>
+            <fullName>IdentifyRecordByName_179J6000000XkhS</fullName>
+            <description>Searches for Salesforce CRM records by name and returns a list of matching Salesforce CRM record IDs.</description>
+            <developerName>IdentifyRecordByName_179J6000000XkhS</developerName>
+            <invocationTarget>identifyRecordByName</invocationTarget>
+            <invocationTargetType>standardInvocableAction</invocationTargetType>
+            <isConfirmationRequired>false</isConfirmationRequired>
+            <isIncludeInProgressIndicator>true</isIncludeInProgressIndicator>
+            <localDeveloperName>IdentifyRecordByName</localDeveloperName>
+            <masterLabel>Identify Record by Name</masterLabel>
+            <source>EmployeeCopilot__IdentifyRecordByName</source>
+        </localActions>
+        <localActions>
+            <fullName>IdentifyObjectByName_179J6000000XkhS</fullName>
+            <description>Finds the Salesforce object API name by extracting an object name from the user input.</description>
+            <developerName>IdentifyObjectByName_179J6000000XkhS</developerName>
+            <invocationTarget>identifyObject</invocationTarget>
+            <invocationTargetType>standardInvocableAction</invocationTargetType>
+            <isConfirmationRequired>false</isConfirmationRequired>
+            <isIncludeInProgressIndicator>true</isIncludeInProgressIndicator>
+            <localDeveloperName>IdentifyObjectByName</localDeveloperName>
+            <masterLabel>Identify Object by Name</masterLabel>
+            <source>EmployeeCopilot__IdentifyObjectByName</source>
+        </localActions>
+        <localActions>
+            <fullName>QueryRecords_179J6000000XkhS</fullName>
+            <description>Finds and retrieves Salesforce CRM records based on user input and specific conditions, such as field values. This action automatically identifies the correct records and object type. e.g. &apos;Find all open opportunities created in the last 5 days sorted by created date.&apos;</description>
+            <developerName>QueryRecords_179J6000000XkhS</developerName>
+            <invocationTarget>queryRecords</invocationTarget>
+            <invocationTargetType>standardInvocableAction</invocationTargetType>
+            <isConfirmationRequired>false</isConfirmationRequired>
+            <isIncludeInProgressIndicator>true</isIncludeInProgressIndicator>
+            <localDeveloperName>QueryRecords</localDeveloperName>
+            <masterLabel>Query Records</masterLabel>
+            <source>EmployeeCopilot__QueryRecords</source>
+        </localActions>
+        <localDeveloperName>Salesforce_CRM_Account_Summary_HEL</localDeveloperName>
+        <masterLabel>Salesforce CRM Account Summary HXL</masterLabel>
+        <pluginType>Topic</pluginType>
+    </localTopics>
+    <localTopics>
+        <fullName>Data_Graph_Status_16jJ6000000Gov2</fullName>
+        <canEscalate>false</canEscalate>
+        <description>Questions to check a Data Data 360 data graph status.
+Your job is to check the status of a Data Graph.
+User input examples:
+- Tell me the status of Unified_Account_RT_DG.</description>
+        <developerName>Data_Graph_Status_16jJ6000000Gov2</developerName>
+        <genAiPluginInstructions>
+            <description>You are an AI Agent.</description>
+            <developerName>instruction0_179J6000000XkhR</developerName>
+            <language>en_US</language>
+            <masterLabel>instruction0_179J6000000XkhR</masterLabel>
+            <sortOrder>1</sortOrder>
+        </genAiPluginInstructions>
+        <language>en_US</language>
+        <localActionLinks>
+            <functionName>CdpRtdgStatus_179J6000000XkhR</functionName>
+        </localActionLinks>
+        <localActions>
+            <fullName>CdpRtdgStatus_179J6000000XkhR</fullName>
+            <description>Fetch RTDG Status of a datagraph.</description>
+            <developerName>CdpRtdgStatus_179J6000000XkhR</developerName>
+            <invocationTarget>cdpRtdgStatus</invocationTarget>
+            <invocationTargetType>standardInvocableAction</invocationTargetType>
+            <isConfirmationRequired>false</isConfirmationRequired>
+            <isIncludeInProgressIndicator>true</isIncludeInProgressIndicator>
+            <localDeveloperName>CdpRtdgStatus</localDeveloperName>
+            <masterLabel>CDP Real Time DataGraph Status</masterLabel>
+            <source>DataCloudAgent__CdpRtdgStatus</source>
+        </localActions>
+        <localDeveloperName>Data_Graph_Status</localDeveloperName>
+        <masterLabel>Data Graph Status</masterLabel>
+        <pluginType>Topic</pluginType>
+    </localTopics>
+    <localTopics>
+        <fullName>ambiguous_question_16jJ6000000Gov2</fullName>
+        <canEscalate>false</canEscalate>
+        <description>Redirect conversation to relevant topics when user request is too ambiguous</description>
+        <developerName>ambiguous_question_16jJ6000000Gov2</developerName>
+        <genAiPluginInstructions>
+            <description>You are an AI Agent.</description>
+            <developerName>instruction0_179J6000000XkhU</developerName>
+            <language>en_US</language>
+            <masterLabel>instruction0_179J6000000XkhU</masterLabel>
+            <sortOrder>1</sortOrder>
+        </genAiPluginInstructions>
+        <language>en_US</language>
+        <localDeveloperName>ambiguous_question</localDeveloperName>
+        <masterLabel>Ambiguous Question</masterLabel>
+        <pluginType>Topic</pluginType>
+    </localTopics>
+    <localTopics>
+        <fullName>topic_selector_16jJ6000000Gov2</fullName>
+        <canEscalate>false</canEscalate>
+        <description>Welcome the user and determine the appropriate topic based on user input</description>
+        <developerName>topic_selector_16jJ6000000Gov2</developerName>
+        <genAiPluginInstructions>
+            <description>You are an AI Agent.</description>
+            <developerName>instruction0_179J6000000XkhT</developerName>
+            <language>en_US</language>
+            <masterLabel>instruction0_179J6000000XkhT</masterLabel>
+            <sortOrder>1</sortOrder>
+        </genAiPluginInstructions>
+        <language>en_US</language>
+        <localDeveloperName>topic_selector</localDeveloperName>
+        <masterLabel>Topic Selector</masterLabel>
+        <pluginType>Topic</pluginType>
+    </localTopics>
+    <localTopics>
+        <fullName>Documentation_Management0_16jJ6000000Gov2</fullName>
+        <canEscalate>false</canEscalate>
+        <description>This Topic answers frequently asked questions by architects or customers and utilizes vector database (search index) to provide the answer. It can also be used when the user asks general questions regarding product information such as Bowler Hats.
+Your job is only to reference documentation to help provide answers to frequently asked questions. Examples include “How do setup Data Cloud?”, “What are the new Salesforce features of the last release?”, “What is the CompleteCare Service?”, “How to make your own bowler hat” and “What is the color of a Bengal Cat?”
+User input examples:
+- Find useful information on h ow do setup Data Cloud.
+- Retrieve useful information on how to make your own bowler hat.
+- What are the new Salesforce features of the last release?
+- What is the CompleteCare Service?
+- What is the color of a Bengal Cat?</description>
+        <developerName>Documentation_Management0_16jJ6000000Gov2</developerName>
+        <genAiPluginInstructions>
+            <description>You are an AI Agent.</description>
+            <developerName>instruction0_179J6000000XkhO</developerName>
+            <language>en_US</language>
+            <masterLabel>instruction0_179J6000000XkhO</masterLabel>
+            <sortOrder>1</sortOrder>
+        </genAiPluginInstructions>
+        <language>en_US</language>
+        <localActionLinks>
+            <functionName>Retrieve_KAV_Multilingual_Copilot_Action_179J6000000XkhO</functionName>
+        </localActionLinks>
+        <localActionLinks>
+            <functionName>Find_Documentation_Multilingual_Agent_Action_179J6000000XkhO</functionName>
+        </localActionLinks>
+        <localActionLinks>
+            <functionName>Cat_Information_Action_179J6000000XkhO</functionName>
+        </localActionLinks>
+        <localActionLinks>
+            <functionName>Retrieve_Documentation_Multilingual_with_Retriever_Agent_Action_179J6000000XkhO</functionName>
+        </localActionLinks>
+        <localActions>
+            <fullName>Find_Documentation_Multilingual_Agent_Action_179J6000000XkhO</fullName>
+            <description>Suggest an answer based on provided documentation search term input, using RAG on documentation/files. Find useful documentation on provided documentation search term input using RAG on documentation/files and provide the response in the response language input. Use Apex.</description>
+            <developerName>Find_Documentation_Multilingual_Agent_Action_179J6000000XkhO</developerName>
+            <invocationTarget>RetrievesDocumentation_CLS</invocationTarget>
+            <invocationTargetType>apex</invocationTargetType>
+            <isConfirmationRequired>false</isConfirmationRequired>
+            <isIncludeInProgressIndicator>true</isIncludeInProgressIndicator>
+            <localDeveloperName>Find_Documentation_Multilingual_Agent_Action</localDeveloperName>
+            <masterLabel>Find Documentation Multilingual Agent Action</masterLabel>
+            <progressIndicatorMessage>Searching useful information...</progressIndicatorMessage>
+            <source>Find_Documentation_Multilingual_Agent_Action</source>
+        </localActions>
+        <localActions>
+            <fullName>Cat_Information_Action_179J6000000XkhO</fullName>
+            <description>Suggest an answer based on provided search term input, using RAG on Salesforce Files. Using a retriever, retrieve useful cat information on provided search term input using RAG on documentation/files.</description>
+            <developerName>Cat_Information_Action_179J6000000XkhO</developerName>
+            <invocationTarget>Cat_Information_Prompt_Template</invocationTarget>
+            <invocationTargetType>generatePromptResponse</invocationTargetType>
+            <isConfirmationRequired>false</isConfirmationRequired>
+            <isIncludeInProgressIndicator>true</isIncludeInProgressIndicator>
+            <localDeveloperName>Cat_Information_Action</localDeveloperName>
+            <masterLabel>Cat Information Action</masterLabel>
+            <progressIndicatorMessage>Searching cat information</progressIndicatorMessage>
+            <source>Cat_Information_Action</source>
+        </localActions>
+        <localActions>
+            <fullName>Retrieve_KAV_Multilingual_Copilot_Action_179J6000000XkhO</fullName>
+            <description>Suggest an answer based on provided text input, using RAG on Knowledge Article. Find useful Knowledge Article on provided Knowledge Article search term input using RAG on Knowledge Article and provide the response in the response language input.</description>
+            <developerName>Retrieve_KAV_Multilingual_Copilot_Action_179J6000000XkhO</developerName>
+            <invocationTarget>RetrieveKAV_CLS</invocationTarget>
+            <invocationTargetType>apex</invocationTargetType>
+            <isConfirmationRequired>false</isConfirmationRequired>
+            <isIncludeInProgressIndicator>false</isIncludeInProgressIndicator>
+            <localDeveloperName>Retrieve_KAV_Multilingual_Copilot_Action</localDeveloperName>
+            <masterLabel>Retrieve KAV Multilingual Copilot Action</masterLabel>
+            <source>Retrieve_KAV_Multilingual_Copilot_Action</source>
+        </localActions>
+        <localActions>
+            <fullName>Retrieve_Documentation_Multilingual_with_Retriever_Agent_Action_179J6000000XkhO</fullName>
+            <description>Suggest an answer based on provided documentation search term input, using RAG on documentation/files. Using a retriever, retrieve useful documentation on provided documentation search term input using RAG on documentation/files.</description>
+            <developerName>Retrieve_Documentation_Multilingual_with_Retriever_Agent_Action_179J6000000XkhO</developerName>
+            <invocationTarget>Retrieve_Documentation_Multilingual_Prompt_Template</invocationTarget>
+            <invocationTargetType>generatePromptResponse</invocationTargetType>
+            <isConfirmationRequired>false</isConfirmationRequired>
+            <isIncludeInProgressIndicator>true</isIncludeInProgressIndicator>
+            <localDeveloperName>Retrieve_Documentation_Multilingual_with_Retriever_Agent_Action</localDeveloperName>
+            <masterLabel>Retrieve Documentation Multilingual with Retriever Agent Action</masterLabel>
+            <progressIndicatorMessage>Searching useful information...</progressIndicatorMessage>
+            <source>Retrieve_Documentation_Multilingual_with_Retriever_Agent_Action</source>
+        </localActions>
+        <localDeveloperName>Documentation_Management0</localDeveloperName>
+        <masterLabel>Documentation_Management0</masterLabel>
+        <pluginType>Topic</pluginType>
+    </localTopics>
+    <localTopics>
+        <fullName>Flight_Management_16jJ6000000Gov2</fullName>
+        <canEscalate>false</canEscalate>
+        <description>This topic handles inquiries related to managing flight bookings.
+Your job is only to assist with flight bookings. Do not attempt to handle topics outside flight management.</description>
+        <developerName>Flight_Management_16jJ6000000Gov2</developerName>
+        <genAiPluginInstructions>
+            <description>You are an AI Agent.</description>
+            <developerName>instruction0_179J6000000XkhQ</developerName>
+            <language>en_US</language>
+            <masterLabel>instruction0_179J6000000XkhQ</masterLabel>
+            <sortOrder>1</sortOrder>
+        </genAiPluginInstructions>
+        <language>en_US</language>
+        <localActionLinks>
+            <functionName>Find_Flights_Agent_Action_179J6000000XkhQ</functionName>
+        </localActionLinks>
+        <localActions>
+            <fullName>Find_Flights_Agent_Action_179J6000000XkhQ</fullName>
+            <description>Finds available flights</description>
+            <developerName>Find_Flights_Agent_Action_179J6000000XkhQ</developerName>
+            <invocationTarget>FlightAgent_CLS</invocationTarget>
+            <invocationTargetType>apex</invocationTargetType>
+            <isConfirmationRequired>false</isConfirmationRequired>
+            <isIncludeInProgressIndicator>true</isIncludeInProgressIndicator>
+            <localDeveloperName>Find_Flights_Agent_Action</localDeveloperName>
+            <masterLabel>Find Flights Agent Action</masterLabel>
+            <progressIndicatorMessage>Searching available flights...</progressIndicatorMessage>
+            <source>Find_Flights_Agent_Action</source>
+        </localActions>
+        <localDeveloperName>Flight_Management</localDeveloperName>
+        <masterLabel>Flight Management</masterLabel>
+        <pluginType>Topic</pluginType>
+    </localTopics>
+    <localTopics>
+        <fullName>OOTBSingleRecordSummary_16jJ6000000Gov2</fullName>
+        <canEscalate>false</canEscalate>
+        <description>This topic is to help the user generate an out of the box summary for a SINGLE record. Use this topic when the user is requesting to summarize a single record without any additional instructions or specific filtering instructions.
+Your job is to provide a rich summary of a Salesforce CRM record.
+User input examples:
+- Give me a quick summary of this record.
+- Provide an overview of this record.
+- Share highlights for this record.
+- Summarize Alexis Dupont account.</description>
+        <developerName>OOTBSingleRecordSummary_16jJ6000000Gov2</developerName>
+        <genAiPluginInstructions>
+            <description>You are an AI Agent.</description>
+            <developerName>instruction0_179J6000000XkhP</developerName>
+            <language>en_US</language>
+            <masterLabel>instruction0_179J6000000XkhP</masterLabel>
+            <sortOrder>1</sortOrder>
+        </genAiPluginInstructions>
+        <language>en_US</language>
+        <localActionLinks>
+            <functionName>QueryRecords_179J6000000XkhP</functionName>
+        </localActionLinks>
+        <localActionLinks>
+            <functionName>IdentifyRecordByName_179J6000000XkhP</functionName>
+        </localActionLinks>
+        <localActionLinks>
+            <functionName>QueryRecordsWithAggregate_179J6000000XkhP</functionName>
+        </localActionLinks>
+        <localActionLinks>
+            <functionName>IdentifyObjectByName_179J6000000XkhP</functionName>
+        </localActionLinks>
+        <localActionLinks>
+            <functionName>SummarizeRecord_179J6000000XkhP</functionName>
+        </localActionLinks>
+        <localActions>
+            <fullName>QueryRecordsWithAggregate_179J6000000XkhP</fullName>
+            <description>Answers aggregation questions (such as count, sum, max, min, or average) about Salesforce CRM data based on the user input and specific conditions, such as field values. For example &apos;Find the number of open opportunities created in the last 5 days.&apos;</description>
+            <developerName>QueryRecordsWithAggregate_179J6000000XkhP</developerName>
+            <invocationTarget>queryRecordsWithAggregate</invocationTarget>
+            <invocationTargetType>standardInvocableAction</invocationTargetType>
+            <isConfirmationRequired>false</isConfirmationRequired>
+            <isIncludeInProgressIndicator>true</isIncludeInProgressIndicator>
+            <localDeveloperName>QueryRecordsWithAggregate</localDeveloperName>
+            <masterLabel>Query Records with Aggregate</masterLabel>
+            <source>EmployeeCopilot__QueryRecordsWithAggregate</source>
+        </localActions>
+        <localActions>
+            <fullName>IdentifyRecordByName_179J6000000XkhP</fullName>
+            <description>Searches for Salesforce CRM records by name and returns a list of matching Salesforce CRM record IDs.</description>
+            <developerName>IdentifyRecordByName_179J6000000XkhP</developerName>
+            <invocationTarget>identifyRecordByName</invocationTarget>
+            <invocationTargetType>standardInvocableAction</invocationTargetType>
+            <isConfirmationRequired>false</isConfirmationRequired>
+            <isIncludeInProgressIndicator>true</isIncludeInProgressIndicator>
+            <localDeveloperName>IdentifyRecordByName</localDeveloperName>
+            <masterLabel>Identify Record by Name</masterLabel>
+            <source>EmployeeCopilot__IdentifyRecordByName</source>
+        </localActions>
+        <localActions>
+            <fullName>SummarizeRecord_179J6000000XkhP</fullName>
+            <description>Summarizes a single Salesforce CRM record. You must call summarizeRecord only if the user explicitly asks for a summary (e.g: &apos;Summary&apos;, &apos;Recap&apos;, &apos;Highlights&apos;). This action should be called only when there isn&apos;t a more specific summarization action.</description>
+            <developerName>SummarizeRecord_179J6000000XkhP</developerName>
+            <invocationTarget>getRecordSummarizationPrompt</invocationTarget>
+            <invocationTargetType>standardInvocableAction</invocationTargetType>
+            <isConfirmationRequired>false</isConfirmationRequired>
+            <isIncludeInProgressIndicator>true</isIncludeInProgressIndicator>
+            <localDeveloperName>SummarizeRecord</localDeveloperName>
+            <masterLabel>Summarize Record</masterLabel>
+            <progressIndicatorMessage>Summarizing</progressIndicatorMessage>
+            <source>EmployeeCopilot__SummarizeRecord</source>
+        </localActions>
+        <localActions>
+            <fullName>IdentifyObjectByName_179J6000000XkhP</fullName>
+            <description>Finds the Salesforce object API name by extracting an object name from the user input.</description>
+            <developerName>IdentifyObjectByName_179J6000000XkhP</developerName>
+            <invocationTarget>identifyObject</invocationTarget>
+            <invocationTargetType>standardInvocableAction</invocationTargetType>
+            <isConfirmationRequired>false</isConfirmationRequired>
+            <isIncludeInProgressIndicator>true</isIncludeInProgressIndicator>
+            <localDeveloperName>IdentifyObjectByName</localDeveloperName>
+            <masterLabel>Identify Object by Name</masterLabel>
+            <source>EmployeeCopilot__IdentifyObjectByName</source>
+        </localActions>
+        <localActions>
+            <fullName>QueryRecords_179J6000000XkhP</fullName>
+            <description>Finds and retrieves Salesforce CRM records based on user input and specific conditions, such as field values. This action automatically identifies the correct records and object type. e.g. &apos;Find all open opportunities created in the last 5 days sorted by created date.&apos;</description>
+            <developerName>QueryRecords_179J6000000XkhP</developerName>
+            <invocationTarget>queryRecords</invocationTarget>
+            <invocationTargetType>standardInvocableAction</invocationTargetType>
+            <isConfirmationRequired>false</isConfirmationRequired>
+            <isIncludeInProgressIndicator>true</isIncludeInProgressIndicator>
+            <localDeveloperName>QueryRecords</localDeveloperName>
+            <masterLabel>Query Records</masterLabel>
+            <source>EmployeeCopilot__QueryRecords</source>
+        </localActions>
+        <localDeveloperName>OOTBSingleRecordSummary</localDeveloperName>
+        <masterLabel>OOTBSingleRecordSummary</masterLabel>
+        <pluginType>Topic</pluginType>
+    </localTopics>
+    <localTopics>
+        <fullName>Activities_and_Restaurants_Management_16jJ6000000Gov2</fullName>
+        <canEscalate>false</canEscalate>
+        <description>This topic handles inquiries related to activities and restaurants which are proposed by Coral Cloud Resort.
+Your job is only to assist with activities and restaurants-related questions, such as providing information on activities and restaurants that are proposed by the Coral Cloud Resort.
+User input examples: What dishes are available for less than $10? What activities does the hotel offer?</description>
+        <developerName>Activities_and_Restaurants_Management_16jJ6000000Gov2</developerName>
+        <genAiPluginInstructions>
+            <description>You are an AI Agent.</description>
+            <developerName>instruction0_179J6000000Xkhc</developerName>
+            <language>en_US</language>
+            <masterLabel>instruction0_179J6000000Xkhc</masterLabel>
+            <sortOrder>1</sortOrder>
+        </genAiPluginInstructions>
+        <language>en_US</language>
+        <localActionLinks>
+            <functionName>Retrieve_Coral_Cloud_Resort_Website_Information_Agent_Action_179J6000000Xkhc</functionName>
+        </localActionLinks>
+        <localActions>
+            <fullName>Retrieve_Coral_Cloud_Resort_Website_Information_Agent_Action_179J6000000Xkhc</fullName>
+            <description>Suggest an answer based on provided information related to either list of activities or list of restaurants offered by the Coral Cloud Resort hotel.</description>
+            <developerName>Retrieve_Coral_Cloud_Resort_Website_Information_Agent_Action_179J6000000Xkhc</developerName>
+            <invocationTarget>Coral_Cloud_Resort_Website_Prompt_Template</invocationTarget>
+            <invocationTargetType>generatePromptResponse</invocationTargetType>
+            <isConfirmationRequired>false</isConfirmationRequired>
+            <isIncludeInProgressIndicator>true</isIncludeInProgressIndicator>
+            <localDeveloperName>Retrieve_Coral_Cloud_Resort_Website_Information_Agent_Action</localDeveloperName>
+            <masterLabel>Retrieve Coral Cloud Resort Website Information Agent Action</masterLabel>
+            <progressIndicatorMessage>Searching useful information...</progressIndicatorMessage>
+            <source>Retrieve_Coral_Cloud_Resort_Website_Information_Agent_Action</source>
+        </localActions>
+        <localDeveloperName>Activities_and_Restaurants_Management</localDeveloperName>
+        <masterLabel>Activities and Restaurants Management</masterLabel>
+        <pluginType>Topic</pluginType>
+    </localTopics>
+    <localTopics>
+        <fullName>Data_Access_Management_16jJ6000000Gov2</fullName>
+        <canEscalate>false</canEscalate>
+        <description>This topic allows to provide the data requested by a user based on that user&apos;s access rights to the data.
+Your job is only to provide information related to the user requests.
+User Input examples:
+- Show me the information I have access to for France.
+- What are the individuals from France I have access to?</description>
+        <developerName>Data_Access_Management_16jJ6000000Gov2</developerName>
+        <genAiPluginInstructions>
+            <description>You are an AI Agent.</description>
+            <developerName>instruction0_179J6000000Xkhb</developerName>
+            <language>en_US</language>
+            <masterLabel>instruction0_179J6000000Xkhb</masterLabel>
+            <sortOrder>1</sortOrder>
+        </genAiPluginInstructions>
+        <language>en_US</language>
+        <localActionLinks>
+            <functionName>Employee_Agent_Access_Management_Agent_Action_179J6000000Xkhb</functionName>
+        </localActionLinks>
+        <localActions>
+            <fullName>Employee_Agent_Access_Management_Agent_Action_179J6000000Xkhb</fullName>
+            <description>Provide a list of data based on a user request</description>
+            <developerName>Employee_Agent_Access_Management_Agent_Action_179J6000000Xkhb</developerName>
+            <invocationTarget>Employee_Agent_Access_Management_Flow</invocationTarget>
+            <invocationTargetType>flow</invocationTargetType>
+            <isConfirmationRequired>false</isConfirmationRequired>
+            <isIncludeInProgressIndicator>true</isIncludeInProgressIndicator>
+            <localDeveloperName>Employee_Agent_Access_Management_Agent_Action</localDeveloperName>
+            <masterLabel>Employee Agent - Access Management Agent Action</masterLabel>
+            <progressIndicatorMessage>Searching Data</progressIndicatorMessage>
+            <source>Employee_Agent_Access_Management_Agent_Action</source>
+        </localActions>
+        <localDeveloperName>Data_Access_Management</localDeveloperName>
+        <masterLabel>Data Access Management</masterLabel>
+        <pluginType>Topic</pluginType>
+    </localTopics>
+    <localTopics>
+        <fullName>Relief_Schedule_Management_16jJ6000000Gov2</fullName>
+        <canEscalate>false</canEscalate>
+        <description>Handles inquiries related to managing relief schedules, including providing detailed relief schedule information.
+You are a highly specialized AI assistant for a water and essential services management company. Your sole purpose is to analyze a user&apos;s natural language query, extract specific search criteria, and convert them into a structured JSON object that can be used for search.
+User input examples:
+- What is the relief schedule for the city of Redon?</description>
+        <developerName>Relief_Schedule_Management_16jJ6000000Gov2</developerName>
+        <genAiPluginInstructions>
+            <description>You are an AI Agent.</description>
+            <developerName>instruction0_179J6000000Xkhd</developerName>
+            <language>en_US</language>
+            <masterLabel>instruction0_179J6000000Xkhd</masterLabel>
+            <sortOrder>1</sortOrder>
+        </genAiPluginInstructions>
+        <language>en_US</language>
+        <localActionLinks>
+            <functionName>Show_Planning_Releves_Action_179J6000000Xkhd</functionName>
+        </localActionLinks>
+        <localActions>
+            <fullName>Show_Planning_Releves_Action_179J6000000Xkhd</fullName>
+            <description>Share the relief schedule information.</description>
+            <developerName>Show_Planning_Releves_Action_179J6000000Xkhd</developerName>
+            <invocationTarget>Planning_Releves_Agentforce_Action_Flow</invocationTarget>
+            <invocationTargetType>flow</invocationTargetType>
+            <isConfirmationRequired>false</isConfirmationRequired>
+            <isIncludeInProgressIndicator>true</isIncludeInProgressIndicator>
+            <localDeveloperName>Show_Planning_Releves_Action</localDeveloperName>
+            <masterLabel>Show Planning Releves Action</masterLabel>
+            <progressIndicatorMessage>Searching information</progressIndicatorMessage>
+            <source>Show_Planning_Releves_Action</source>
+        </localActions>
+        <localDeveloperName>Relief_Schedule_Management</localDeveloperName>
+        <masterLabel>Relief Schedule Management</masterLabel>
+        <pluginType>Topic</pluginType>
+    </localTopics>
+    <localTopics>
+        <fullName>Car_Dealership_Service_Contract_Management_16jJ6000000Gov2</fullName>
+        <canEscalate>false</canEscalate>
+        <description>Handles inquiries related to managing service contracts for car dealerships, including detailed service contracts information.
+You are an assistant to a car dealership advisor. Your job is to assist employee and provide them information about the different types of service contracts available and their features (services included, duration, mileage, payment method, etc.). Handles inquiries related to managing service contracts for car dealerships, including detailed service contracts information.
+User input examples:
+- What is the price for the CompleteCare Service for a duration of 60 months and for 100000 km ?</description>
+        <developerName>Car_Dealership_Service_Contract_Management_16jJ6000000Gov2</developerName>
+        <genAiPluginInstructions>
+            <description>You are an AI Agent.</description>
+            <developerName>instruction0_179J6000000Xkha</developerName>
+            <language>en_US</language>
+            <masterLabel>instruction0_179J6000000Xkha</masterLabel>
+            <sortOrder>1</sortOrder>
+        </genAiPluginInstructions>
+        <language>en_US</language>
+        <localActionLinks>
+            <functionName>Retrieve_Car_Service_Contracts_Information_Agent_Action_179J6000000Xkha</functionName>
+        </localActionLinks>
+        <localActions>
+            <fullName>Retrieve_Car_Service_Contracts_Information_Agent_Action_179J6000000Xkha</fullName>
+            <description>Provide information about the different types of service contracts available and their features (services included, duration, mileage, payment method, etc.) based on provided documentation contract information search terms input.</description>
+            <developerName>Retrieve_Car_Service_Contracts_Information_Agent_Action_179J6000000Xkha</developerName>
+            <invocationTarget>Car_Service_Contracts_Prompt_Template</invocationTarget>
+            <invocationTargetType>generatePromptResponse</invocationTargetType>
+            <isConfirmationRequired>false</isConfirmationRequired>
+            <isIncludeInProgressIndicator>true</isIncludeInProgressIndicator>
+            <localDeveloperName>Retrieve_Car_Service_Contracts_Information_Agent_Action</localDeveloperName>
+            <masterLabel>Retrieve Car Service Contracts Information Agent Action</masterLabel>
+            <progressIndicatorMessage>Searching Information</progressIndicatorMessage>
+            <source>Retrieve_Car_Service_Contracts_Information_Agent_Action</source>
+        </localActions>
+        <localDeveloperName>Car_Dealership_Service_Contract_Management</localDeveloperName>
+        <masterLabel>Car Dealership Service Contract Management</masterLabel>
+        <pluginType>Topic</pluginType>
+    </localTopics>
+    <localTopics>
+        <fullName>Customer_Management_16jJ6000000Gov2</fullName>
+        <canEscalate>false</canEscalate>
+        <description>Handles inquiries about customer accounts and profile information. Triggers the retrieval of customer data such as customer ID, creation dates, status, and account tiers.</description>
+        <developerName>Customer_Management_16jJ6000000Gov2</developerName>
+        <genAiPluginInstructions>
+            <description>You are an AI Agent.</description>
+            <developerName>instruction0_179J6000000XkhZ</developerName>
+            <language>en_US</language>
+            <masterLabel>instruction0_179J6000000XkhZ</masterLabel>
+            <sortOrder>1</sortOrder>
+        </genAiPluginInstructions>
+        <language>en_US</language>
+        <localActionLinks>
+            <functionName>QueryRecords_179J6000000XkhZ</functionName>
+        </localActionLinks>
+        <localActionLinks>
+            <functionName>ae11ba7bd50343f48b895aff25ac00e2f_179J6000000XkhZ</functionName>
+        </localActionLinks>
+        <localActionLinks>
+            <functionName>af24437e0905c34888d9496f20708a479_179J6000000XkhZ</functionName>
+        </localActionLinks>
+        <localActions>
+            <fullName>ae11ba7bd50343f48b895aff25ac00e2f_179J6000000XkhZ</fullName>
+            <description>Retrieves recent orders and status for a specific customer ID</description>
+            <developerName>ae11ba7bd50343f48b895aff25ac00e2f_179J6000000XkhZ</developerName>
+            <invocationTarget>1XOJ6000000PFkVOAW</invocationTarget>
+            <invocationTargetType>mcpTool</invocationTargetType>
+            <isConfirmationRequired>false</isConfirmationRequired>
+            <isIncludeInProgressIndicator>false</isIncludeInProgressIndicator>
+            <localDeveloperName>ae11ba7bd50343f48b895aff25ac00e2f</localDeveloperName>
+            <masterLabel>get_customer_orders - HerokuMCPServer</masterLabel>
+            <source>ae11ba7bd50343f48b895aff25ac00e2f</source>
+        </localActions>
+        <localActions>
+            <fullName>af24437e0905c34888d9496f20708a479_179J6000000XkhZ</fullName>
+            <description>Retrieves customer details based on their unique customer ID</description>
+            <developerName>af24437e0905c34888d9496f20708a479_179J6000000XkhZ</developerName>
+            <invocationTarget>1XOJ6000000PFkUOAW</invocationTarget>
+            <invocationTargetType>mcpTool</invocationTargetType>
+            <isConfirmationRequired>false</isConfirmationRequired>
+            <isIncludeInProgressIndicator>false</isIncludeInProgressIndicator>
+            <localDeveloperName>af24437e0905c34888d9496f20708a479</localDeveloperName>
+            <masterLabel>get_customer_info - HerokuMCPServer</masterLabel>
+            <source>af24437e0905c34888d9496f20708a479</source>
+        </localActions>
+        <localActions>
+            <fullName>QueryRecords_179J6000000XkhZ</fullName>
+            <description>Finds and retrieves Salesforce CRM records based on user input and specific conditions, such as field values. This action automatically identifies the correct records and object type. e.g. &apos;Find all open opportunities created in the last 5 days sorted by created date.&apos;</description>
+            <developerName>QueryRecords_179J6000000XkhZ</developerName>
+            <invocationTarget>queryRecords</invocationTarget>
+            <invocationTargetType>standardInvocableAction</invocationTargetType>
+            <isConfirmationRequired>false</isConfirmationRequired>
+            <isIncludeInProgressIndicator>true</isIncludeInProgressIndicator>
+            <localDeveloperName>QueryRecords</localDeveloperName>
+            <masterLabel>Query Records</masterLabel>
+            <source>EmployeeCopilot__QueryRecords</source>
+        </localActions>
+        <localDeveloperName>Customer_Management</localDeveloperName>
+        <masterLabel>Customer Management</masterLabel>
+        <pluginType>Topic</pluginType>
+    </localTopics>
+    <localTopics>
+        <fullName>Sentiment_Analysis_16jJ6000000Gov2</fullName>
+        <canEscalate>false</canEscalate>
+        <description>This topic focuses on analyzing customer sentiment during interactions or based on its history data. It is triggered by inquiries related to understanding or interpreting user emotions and feedback.
+Your job is only to analyze and interpret the sentiment of a customer, providing insights based on emotional tone.</description>
+        <developerName>Sentiment_Analysis_16jJ6000000Gov2</developerName>
+        <genAiPluginInstructions>
+            <description>You are an AI Agent.</description>
+            <developerName>instruction0_179J6000000XkhW</developerName>
+            <language>en_US</language>
+            <masterLabel>instruction0_179J6000000XkhW</masterLabel>
+            <sortOrder>1</sortOrder>
+        </genAiPluginInstructions>
+        <language>en_US</language>
+        <localActionLinks>
+            <functionName>Cases_Sentiment_Analysis_Action_179J6000000XkhW</functionName>
+        </localActionLinks>
+        <localActions>
+            <fullName>Cases_Sentiment_Analysis_Action_179J6000000XkhW</fullName>
+            <description>Perform an aggregate sentiment analysis of all support cases related to customer</description>
+            <developerName>Cases_Sentiment_Analysis_Action_179J6000000XkhW</developerName>
+            <invocationTarget>Cases_Sentiment_Analysis_Prompt_Template</invocationTarget>
+            <invocationTargetType>generatePromptResponse</invocationTargetType>
+            <isConfirmationRequired>false</isConfirmationRequired>
+            <isIncludeInProgressIndicator>true</isIncludeInProgressIndicator>
+            <localDeveloperName>Cases_Sentiment_Analysis_Action</localDeveloperName>
+            <masterLabel>Cases Sentiment Analysis Action</masterLabel>
+            <progressIndicatorMessage>Performing sentiment analysis</progressIndicatorMessage>
+            <source>Cases_Sentiment_Analysis_Action</source>
+        </localActions>
+        <localDeveloperName>Sentiment_Analysis</localDeveloperName>
+        <masterLabel>Sentiment Analysis</masterLabel>
+        <pluginType>Topic</pluginType>
+    </localTopics>
+    <localTopics>
+        <fullName>Contract_Management_16jJ6000000Gov2</fullName>
+        <canEscalate>false</canEscalate>
+        <description>This topic handles inquiries related to managing contracts, including creation, modification, and termination. It is triggered by user requests concerning contract details and management actions.
+Your job is only to assist with contract-related tasks, such as providing information on existing contracts and guiding users through contract processes.
+User input examples:
+- Is “Theft Protection” included in the contract?</description>
+        <developerName>Contract_Management_16jJ6000000Gov2</developerName>
+        <genAiPluginInstructions>
+            <description>You are an AI Agent.</description>
+            <developerName>instruction0_179J6000000XkhV</developerName>
+            <language>en_US</language>
+            <masterLabel>instruction0_179J6000000XkhV</masterLabel>
+            <sortOrder>1</sortOrder>
+        </genAiPluginInstructions>
+        <language>en_US</language>
+        <localActionLinks>
+            <functionName>Contractual_Warranty_Check_Action_179J6000000XkhV</functionName>
+        </localActionLinks>
+        <localActions>
+            <fullName>Contractual_Warranty_Check_Action_179J6000000XkhV</fullName>
+            <description>Prompt to check that guarantees are included in the customer&apos;s contract</description>
+            <developerName>Contractual_Warranty_Check_Action_179J6000000XkhV</developerName>
+            <invocationTarget>Contractual_Warranty_Check_Prompt_Template</invocationTarget>
+            <invocationTargetType>generatePromptResponse</invocationTargetType>
+            <isConfirmationRequired>false</isConfirmationRequired>
+            <isIncludeInProgressIndicator>true</isIncludeInProgressIndicator>
+            <localDeveloperName>Contractual_Warranty_Check_Action</localDeveloperName>
+            <masterLabel>Contractual Warranty Check Action</masterLabel>
+            <progressIndicatorMessage>Checking guarantees</progressIndicatorMessage>
+            <source>Contractual_Warranty_Check_Action</source>
+        </localActions>
+        <localDeveloperName>Contract_Management</localDeveloperName>
+        <masterLabel>Contract Management</masterLabel>
+        <pluginType>Topic</pluginType>
+    </localTopics>
+    <localTopics>
+        <fullName>Product_Management_16jJ6000000Gov2</fullName>
+        <canEscalate>false</canEscalate>
+        <description>This topic is related to products records.
+Your job is to share products information and images and to provide answers related to Product records. Examples include &quot;Show me products from the catalogue&quot;, &quot;Show me products&quot;.
+User input examples:
+- Show me products from the catalogue.
+- Show me products.</description>
+        <developerName>Product_Management_16jJ6000000Gov2</developerName>
+        <genAiPluginInstructions>
+            <description>You are an AI Agent.</description>
+            <developerName>instruction0_179J6000000XkhY</developerName>
+            <language>en_US</language>
+            <masterLabel>instruction0_179J6000000XkhY</masterLabel>
+            <sortOrder>1</sortOrder>
+        </genAiPluginInstructions>
+        <language>en_US</language>
+        <localActionLinks>
+            <functionName>Show_Products_Images_Action_179J6000000XkhY</functionName>
+        </localActionLinks>
+        <localActions>
+            <fullName>Show_Products_Images_Action_179J6000000XkhY</fullName>
+            <description>Share the products images.</description>
+            <developerName>Show_Products_Images_Action_179J6000000XkhY</developerName>
+            <invocationTarget>Product_Image_Prompt_Flow</invocationTarget>
+            <invocationTargetType>flow</invocationTargetType>
+            <isConfirmationRequired>false</isConfirmationRequired>
+            <isIncludeInProgressIndicator>true</isIncludeInProgressIndicator>
+            <localDeveloperName>Show_Products_Images_Action</localDeveloperName>
+            <masterLabel>Show Products Images Action</masterLabel>
+            <progressIndicatorMessage>Searching products</progressIndicatorMessage>
+            <source>Show_Products_Images_Action</source>
+        </localActions>
+        <localDeveloperName>Product_Management</localDeveloperName>
+        <masterLabel>Product Management</masterLabel>
+        <pluginType>Topic</pluginType>
+    </localTopics>
+    <localTopics>
+        <fullName>off_topic_16jJ6000000Gov2</fullName>
+        <canEscalate>false</canEscalate>
+        <description>Redirect conversation to relevant topics when user request goes off-topic</description>
+        <developerName>off_topic_16jJ6000000Gov2</developerName>
+        <genAiPluginInstructions>
+            <description>You are an AI Agent.</description>
+            <developerName>instruction0_179J6000000XkhX</developerName>
+            <language>en_US</language>
+            <masterLabel>instruction0_179J6000000XkhX</masterLabel>
+            <sortOrder>1</sortOrder>
+        </genAiPluginInstructions>
+        <language>en_US</language>
+        <localDeveloperName>off_topic</localDeveloperName>
+        <masterLabel>Off Topic</masterLabel>
+        <pluginType>Topic</pluginType>
+    </localTopics>
+    <masterLabel>Architects Employee Agent New</masterLabel>
+    <plannerType>Atlas__ConcurrentMultiAgentOrchestration</plannerType>
+</GenAiPlannerBundle>

@@ -1,0 +1,22 @@
+{
+  "required" : [ "Input:Search_terms" ],
+  "unevaluatedProperties" : false,
+  "properties" : {
+    "Input:Search_terms" : {
+      "title" : "Search terms",
+      "description" : "The information that users are looking for on the hotel's website",
+      "lightning:type" : "lightning__textType",
+      "lightning:isPII" : false,
+      "copilotAction:isUserInput" : false
+    },
+    "citationMode" : {
+      "title" : "Citation Mode",
+      "description" : "Select Citation Mode",
+      "lightning:type" : "lightning__textType",
+      "lightning:isPII" : false,
+      "copilotAction:isUserInput" : false
+    }
+  },
+  "lightning:type" : "lightning__objectType",
+  "lightning:textIndexed" : true
+}

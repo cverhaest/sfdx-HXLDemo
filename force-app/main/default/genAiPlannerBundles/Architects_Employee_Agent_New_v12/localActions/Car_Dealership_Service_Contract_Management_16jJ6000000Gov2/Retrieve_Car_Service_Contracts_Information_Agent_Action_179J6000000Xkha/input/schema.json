@@ -1,0 +1,22 @@
+{
+  "required" : [ "Input:Contract_information_search_terms", "citationMode" ],
+  "unevaluatedProperties" : false,
+  "properties" : {
+    "Input:Contract_information_search_terms" : {
+      "title" : "Contract information search terms",
+      "description" : "The contract information search terms you have to search for.",
+      "lightning:type" : "lightning__textType",
+      "lightning:isPII" : false,
+      "copilotAction:isUserInput" : false
+    },
+    "citationMode" : {
+      "title" : "Citation Mode",
+      "description" : "Always use \"post_generation\"",
+      "lightning:type" : "lightning__textType",
+      "lightning:isPII" : false,
+      "copilotAction:isUserInput" : false
+    }
+  },
+  "lightning:type" : "lightning__objectType",
+  "lightning:textIndexed" : true
+}

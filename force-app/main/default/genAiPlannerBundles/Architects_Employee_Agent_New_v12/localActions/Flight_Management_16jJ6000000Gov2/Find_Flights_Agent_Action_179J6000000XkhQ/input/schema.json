@@ -1,0 +1,36 @@
+{
+  "required" : [ ],
+  "unevaluatedProperties" : false,
+  "properties" : {
+    "dateOfTravel" : {
+      "title" : "dateOfTravel",
+      "description" : "Date of travel",
+      "lightning:type" : "lightning__dateType",
+      "lightning:isPII" : false,
+      "copilotAction:isUserInput" : true
+    },
+    "destinationCity" : {
+      "title" : "destinationCity",
+      "description" : "Destination city",
+      "lightning:type" : "lightning__textType",
+      "lightning:isPII" : false,
+      "copilotAction:isUserInput" : true
+    },
+    "filters" : {
+      "title" : "filters",
+      "description" : "Filters",
+      "lightning:type" : "c__flightFilter",
+      "lightning:isPII" : false,
+      "copilotAction:isUserInput" : true
+    },
+    "originCity" : {
+      "title" : "originCity",
+      "description" : "Origin city",
+      "lightning:type" : "lightning__textType",
+      "lightning:isPII" : false,
+      "copilotAction:isUserInput" : true
+    }
+  },
+  "lightning:type" : "lightning__objectType",
+  "lightning:textIndexed" : true
+}
