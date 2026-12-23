@@ -99,10 +99,6 @@ et la `GenAiFunction` maître utilisent déjà `c__AccountSummary`.
 `genAiPlannerBundles/<agent>/localActions/*/Summarize_Account_Record_Apex_Action_*/output/schema.json`
 (clé `lightning:type`, après `sf project retrieve start -m GenAiPlannerBundle:<agent>`).
 
-Constaté le 2026-12-23 : v5 à v11 avaient le type brut ; corrigé en **v12**.
-Faux pistes écartées : modèle (`GPT 5.6 Luna`), `streaming: True`, version active de
-l'agent, métadonnées du widget.
-
 ## Chaîne d'artefacts
 
 ```
