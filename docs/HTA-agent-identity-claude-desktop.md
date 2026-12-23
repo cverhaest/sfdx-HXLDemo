@@ -432,6 +432,21 @@ doit couvrir des objets particuliers.
 - **Les autres outils du serveur** (vérifiés le 2026-12-21). `GetRelatedCasesOfAccountQueryAPI`
   (avec `Case` ajouté au scope) et le Prompt Template Sharepoint fonctionnent via l'entrée HTA.
 
+## Attribution des écritures (test du 2026-12-23, org datacloud, identité Claude Code)
+
+Test : création d'un Account via `salesforce-datacloud-sobject-all-hta` (identité `Claude_Code_HTA`,
+utilisateur technique `005J6000002wr6n`, type `AiAgentUser`).
+
+- `CreatedBy`, `LastModifiedBy` et `Owner` = **l'utilisateur final** (`cverhaest@datacloud.demo`).
+  L'utilisateur technique de l'agent n'apparaît dans aucun champ d'audit : l'agent agit en délégation
+  avec les droits de l'utilisateur.
+- *Setup → External Client Apps → OAuth Usage* de l'ECA `Claude_Code_HTA` (créée automatiquement avec
+  l'identité d'agent) montre l'**utilisateur final** qui a utilisé cette ECA. C'est la trace de son
+  autorisation, pas celle de l'utilisateur technique de l'agent.
+- Le **scope borne l'agent en plus des droits de l'utilisateur** : la création d'Account a réussi, mais
+  `deleteSobjectRecord` a renvoyé `INSUFFICIENT_ACCESS_OR_READONLY` (suppression absente du scope).
+- Non vérifié : si Agent Tracing (bêta) enregistre l'action sous l'utilisateur technique.
+
 ## Ce qui n'a pas été vérifié
 
 - Le connecteur **claude.ai** (identité « On a provider's server » avec secret, redirect
