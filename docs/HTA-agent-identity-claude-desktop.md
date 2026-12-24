@@ -9,9 +9,13 @@ Pour aller plus loin, la référence officielle Salesforce :
 - Aide en ligne : [Manage Third-Party Agents with the Headless Toolkit App](https://help.salesforce.com/s/articleView?id=platform.headless_toolkit_app.htm&type=5)
 - Trailhead : [Headless Toolkit App: Quick Look](https://trailhead.salesforce.com/fr/content/learn/modules/headless-toolkit-app-quick-look)
 
-> État : validé le 2026-12-18 sur l'org `cverhaest@datacloud.demo` (appel de
-> `AccountSummaryAction` avec rendu du widget HXL depuis Claude Desktop). Les éléments non
-> vérifiés sont listés en [fin de document](#ce-qui-na-pas-été-vérifié).
+> État : deux voies de connexion sont validées sur l'org `cverhaest@datacloud.demo`, avec rendu du
+> widget HXL (`AccountSummaryAction`) :
+> - **fichier de config + `mcp-remote`** (client local, sans secret) : validé le 2026-12-18 ;
+> - **connecteur custom claude.ai** (identité « provider's server », avec secret) : validé le 2026-12-24,
+>   voir [Connecteur custom claude.ai](#connecteur-custom-claudeai-validé-le-2026-12-24).
+>
+> Les éléments non vérifiés sont listés en [fin de document](#ce-qui-na-pas-été-vérifié).
 
 ## Vocabulaire
 
@@ -86,7 +90,7 @@ Deux dimensions à choisir à l'enregistrement :
 
 Contraintes constatées :
 - **Une seule redirect URL par identité d'agent.** Une identité enregistrée pour claude.ai
-  (`https://claude.ai/api/mcp/auth_callback`) ne peut pas servir à un client local, et inversement.
+  (`https://claude.ai/api/mcp/auth_callback`) ne peut pas servir à un client local, et inversement : d'où deux identités (`Claude_Desktop_HTA` en local, `Claude_Desktop_Connector_HTA` pour le connecteur).
 - Sans permission set, en OAuth, **tout utilisateur de l'org** peut autoriser l'agent.
 - Sans scope, l'agent a les mêmes droits que l'utilisateur.
 
@@ -176,17 +180,17 @@ Selon l'état, trois cas se présentent (les deux blocs `alt` du schéma sont fa
 Aux démarrages suivants, tant que le refresh token est valable, `mcp-remote` renouvelle le jeton **sans navigateur**
 (voir [Forcer une nouvelle connexion](#forcer-une-nouvelle-connexion-test-dépannage-changement-dutilisateur)).
 
-## Pourquoi « On a user's local machine » (et la voie connecteur théorique)
+## Deux voies : client local (`mcp-remote`) et connecteur claude.ai
 
-### Ce que nous avons fait, et pourquoi
+### Pourquoi « On a user's local machine » pour `Claude_Desktop_HTA`
 
 L'identité `Claude_Desktop_HTA` a d'abord été enregistrée en **« On a provider's server »**, avec la redirect URL de
 claude.ai (`https://claude.ai/api/mcp/auth_callback`) et un consumer secret. Elle a ensuite été **modifiée en
 « On a user's local machine »**, avec la redirect URL `http://localhost:8086/oauth/callback`, pour deux raisons :
 
-1. **Pas de bouton pour créer un connecteur.** Dans la version de Claude Desktop utilisée (*Settings → Plugins*, filtre
-   *Connectors*), aucune option « Add custom connector » n'était disponible : la configuration prévue pour claude.ai
-   (voir ci-dessous) était donc inaccessible.
+1. **Pas de bouton pour créer un connecteur à ce moment-là.** Le compte n'avait pas encore le rôle
+   *Connector Managers* de l'org Claude (voir [Les orgs Claude Salesforce et les rôles à demander](#les-orgs-claude-salesforce-et-les-rôles-à-demander-eip)) :
+   aucune option « Add custom connector » dans *Settings → Plugins*, donc la configuration claude.ai était inaccessible.
 2. **Une identité n'accepte qu'une seule redirect URL.** Pour passer par le fichier `claude_desktop_config.json`, c'est
    `mcp-remote` qui joue le rôle de client OAuth sur la machine : il attend le retour d'autorisation sur un port local
    (`http://localhost:8086/oauth/callback`), pas sur claude.ai.
@@ -196,17 +200,21 @@ l'utilisateur ne peut pas stocker un secret en sécurité (son exemple est Claud
 consumer secret** ; la sécurité repose sur **PKCE**, sur la redirect URL enregistrée et sur la connexion de
 l'utilisateur à Salesforce.
 
-### Ce qui se passerait avec un connecteur (voie décrite par la documentation Salesforce, non testée)
+### La voie connecteur (testée et validée le 2026-12-24)
 
-Pour un agent « On a provider's server » comme claude.ai (agent confidentiel) :
+Une fois le rôle *Connector Managers* obtenu, la voie connecteur a été mise en place avec une **seconde identité**,
+`Claude_Desktop_Connector_HTA` (*On a provider's server*, agent confidentiel), en laissant `Claude_Desktop_HTA`
+pour la voie locale. Principe :
 
 1. **Salesforce** : enregistrer l'agent avec *On a provider's server*, authentification *With Salesforce (OAuth)*,
    redirect URL `https://claude.ai/api/mcp/auth_callback`, puis copier la **consumer key et le consumer secret**
    (*Agent Identity → agent → Consumer Key and Secret → View in Setup*, réauthentification demandée).
-2. **Claude** (compte administrateur ou personnel selon l'offre) : *Connectors → Add custom connector* avec un nom
-   (ex. « Salesforce »), l'**URL du serveur MCP**, puis dans *Advanced settings* l'**OAuth Client ID** (consumer key) et
-   l'**OAuth Client Secret** ; laisser *Managed authorization* désactivé et vérifier que *Browser sign-in* est activé.
-3. **Chaque utilisateur** : *Settings → Connectors →* connecter « Salesforce » et se connecter à Salesforce.
+2. **Claude** (*Organization settings → Connectors → Add custom connector*, réservé au rôle *Connector Managers*) :
+   nom, **URL du serveur MCP**, puis l'**OAuth Client ID** (consumer key) et l'**OAuth Client Secret**.
+3. **Chaque utilisateur** : *Settings → Plugins → Connectors →* **Connect**, puis connexion à Salesforce.
+
+Les champs exacts, l'accès par utilisateur et les résultats sont dans
+[Connecteur custom claude.ai](#connecteur-custom-claudeai-validé-le-2026-12-24).
 
 ```mermaid
 sequenceDiagram
@@ -214,9 +222,9 @@ sequenceDiagram
     actor User as Utilisateur
     participant Claude as Claude (claude.ai / Desktop)<br/>serveur du fournisseur
     participant SF as Salesforce<br/>(autorisation OAuth)
-    participant MCP as Serveur MCP Salesforce
+    participant MCP as CVERMCPServer<br/>(serveur MCP hébergé)
 
-    User->>Claude: Connecte le connecteur « Salesforce »
+    User->>Claude: Clique sur Connect (« CVER MCP Server Connector »)
     Claude->>SF: /authorize (client ID = consumer key)
     SF-->>User: Page de connexion / « Allow Access »
     User->>SF: Se connecte et autorise l'agent
@@ -226,25 +234,31 @@ sequenceDiagram
     Claude->>MCP: Appels d'outils au nom de l'utilisateur
 ```
 
-| | Voie connecteur (*provider's server*) | Voie fichier de config (*local machine*, utilisée ici) |
+Ce schéma décrit le flux attendu d'après la documentation Salesforce ; seuls la connexion et les appels d'outils ont
+été observés (côté interface), pas les échanges OAuth eux-mêmes.
+
+| | Voie connecteur (*provider's server*) | Voie fichier de config (*local machine*) |
 |---|---|---|
+| Identité HTA | `Claude_Desktop_Connector_HTA` | `Claude_Desktop_HTA` |
 | Redirect URL | `https://claude.ai/api/mcp/auth_callback` | `http://localhost:8086/oauth/callback` |
 | Secret | **Oui** (consumer secret, stocké par le fournisseur) | **Non** (client public, PKCE) |
 | Qui échange le code et conserve les jetons | Le fournisseur (claude.ai) | `mcp-remote`, sur la machine (`~/.mcp-auth/`) |
 | Origine des appels vers Salesforce | Serveurs du fournisseur | La machine de l'utilisateur |
-| Configuration côté utilisateur | Aucune dans le fichier de config ; connexion dans *Connectors* | Entrée dans `claude_desktop_config.json` |
-| Statut | Décrite par la documentation, **non testée** ici | **Testée et validée** |
+| Configuration côté utilisateur | Aucune dans le fichier de config ; **Connect** dans *Plugins → Connectors* | Entrée dans `claude_desktop_config.json` |
+| Prérequis côté Claude | Rôle *Connector Managers* (pour créer le connecteur) | Aucun |
+| Visibilité | Connecteur d'organisation (accès « Everyone » par défaut, à restreindre) | Poste de l'utilisateur uniquement |
+| Statut | **Testée et validée** (3 outils, 2026-12-24) | **Testée et validée** (2026-12-18, 2026-12-21) |
 
-Points à vérifier si la voie connecteur est un jour utilisée (hypothèses, non testées) : l'origine des appels n'étant plus
-la machine de l'utilisateur, le réglage *IP Relaxation = Enforce IP restrictions* de l'ECA générée pourrait avoir un
-effet ; et il faudrait enregistrer une **seconde identité** (une identité ne peut avoir qu'une redirect URL), par exemple
-`Claude_AI_Connector_HTA`, en laissant `Claude_Desktop_HTA` pour la voie locale.
+Non vérifié sur la voie connecteur : le réglage *IP Relaxation = Enforce IP restrictions* de l'ECA générée n'a posé
+aucun problème alors que les appels ne viennent plus de la machine de l'utilisateur, mais le renouvellement
+du jeton (refresh token, 30 jours d'inactivité) n'a pas été observé dans la durée.
 
 ## Comparatif des deux entrées de Claude Desktop
 
 Le fichier `claude_desktop_config.json` contient volontairement **les deux méthodes**, vers le même
 serveur `CVERMCPServer` et avec les mêmes outils. Cela permet de montrer ce qui ne sera plus possible
-à terme et ce qui est requis avec le HTA.
+à terme et ce qui est requis avec le HTA. (Le connecteur claude.ai est une troisième entrée, hors de ce
+fichier : voir [Deux voies](#deux-voies--client-local-mcp-remote-et-connecteur-claudeai).)
 
 | | Ancienne entrée `salesforce-hxl-cvermcp` | Nouvelle entrée `salesforce-hta-cvermcp` |
 |---|---|---|
@@ -388,9 +402,9 @@ refresh token, sans écran.
 | Symptôme | Cause | Correction |
 |---|---|---|
 | `sObject type 'Case' is not supported` (`INVALID_TYPE`) alors que `Case` existe et est interrogeable dans l'org | L'objet n'est pas dans le **scope** de l'agent | Ajouter l'objet au scope (confirmé : l'erreur disparaît). |
-| Aucun bouton « Add custom connector » dans Claude Desktop (section *Plugins*) | Interface sans cet accès pour ce compte | Passer par `claude_desktop_config.json` avec `mcp-remote`. |
+| Aucun bouton « Add custom connector » dans Claude Desktop (section *Plugins*) | Rôle *Connector Managers* absent de l'org Claude : le bouton n'existe que dans *Organization settings → Connectors* | Demander le rôle via EIP (voir [rôles à demander](#les-orgs-claude-salesforce-et-les-rôles-à-demander-eip)), ou passer par `claude_desktop_config.json` avec `mcp-remote`. |
 | Erreur de redirect | Une identité n'accepte qu'une redirect URL ; port différent de celui de `mcp-remote` | Aligner le port et le chemin `/oauth/callback`. |
-| Secret demandé | Identité enregistrée « On a provider's server » | Utiliser « On a user's local machine » pour un client local (pas de secret). |
+| Secret demandé | Identité enregistrée « On a provider's server » | Normal pour un connecteur claude.ai (copier le secret via *View in Setup*). Pour un client local, utiliser « On a user's local machine » (pas de secret). |
 | 401 sur un serveur MCP | Jeton Bearer expiré (~12 h) pour les entrées en `--header` | Relancer `scripts/sf-mcp-auth.py` ; l'entrée HTA utilise un refresh token via `mcp-remote`. |
 | 403 `Agentic identity is required to connect to this server` (exemple : « Salesforce MCP Server ») | Salesforce peut exiger qu'un client OAuth soit **enregistré comme agent** (HTA / Agent Identity) pour accéder à certains serveurs MCP. Un jeton d'ECA ordinaire est valide (pas de 401, PKCE réussi, scopes `mcp_api` et `refresh_token`) mais insuffisant. | Enregistrer le client dans HTA (*Secure → Agent Identity*) et utiliser cet Agent ID. Voir ci-dessous. |
 
@@ -431,6 +445,8 @@ doit couvrir des objets particuliers.
   les 30 jours suffit donc, a priori, à garder la connexion sans repasser par le navigateur.
 - **Les autres outils du serveur** (vérifiés le 2026-12-21). `GetRelatedCasesOfAccountQueryAPI`
   (avec `Case` ajouté au scope) et le Prompt Template Sharepoint fonctionnent via l'entrée HTA.
+- **Le connecteur custom claude.ai** (vérifié le 2026-12-24) : les trois outils de `CVERMCPServer` fonctionnent
+  via `Claude_Desktop_Connector_HTA` (voir [Connecteur custom claude.ai](#connecteur-custom-claudeai-validé-le-2026-12-24)).
 
 ## Attribution des écritures (test du 2026-12-23, org datacloud, identité Claude Code)
 
@@ -513,7 +529,9 @@ n'y est pas testé. À prévoir pour la Demo Org : des données de démo obfusqu
 
 ## Ce qui n'a pas été vérifié
 
-- Agent Tracing (bêta) et les autres orgs (`cverhaestDemo`, `cverhaestIdentity`).
+- Agent Tracing (bêta) et les autres orgs Salesforce (`cverhaestDemo`, `cverhaestIdentity`).
+- Le connecteur dans la **Demo Org** Claude : rôle `Claude_Salesforce_Demo_Connector_Managers` pas encore obtenu.
+- Le renouvellement dans la durée du jeton du connecteur claude.ai (refresh token).
 
 ## Sources
 

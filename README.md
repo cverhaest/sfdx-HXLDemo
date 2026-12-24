@@ -206,6 +206,10 @@ donne une identité propre, génère l'External Client App et permet de limiter 
 
 > Les deux méthodes **coexistent** dans `claude_desktop_config.json` : l'entrée
 > `salesforce-hxl-cvermcp` (ancienne) n'est pas modifiée, `salesforce-hta-cvermcp` (nouvelle) s'y ajoute.
+>
+> Une seconde voie, le **connecteur custom claude.ai** (identité « On a provider's server » avec secret, ajouté
+> dans *Organization settings → Connectors*, rôle EIP *Connector Managers* requis), est validée aussi : voir la
+> doc détaillée.
 
 ### Prérequis Salesforce
 
