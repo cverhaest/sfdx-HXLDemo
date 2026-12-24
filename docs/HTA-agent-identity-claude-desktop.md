@@ -506,14 +506,36 @@ n'y est pas testé. À prévoir pour la Demo Org : des données de démo obfusqu
    `https://claude.ai/api/mcp/auth_callback`, scope « Claude Desktop Scope ». Distincte de
    `Claude_Desktop_HTA` (localhost), car une identité n'accepte qu'une seule redirect URL. L'Agent ID est le
    Client ID ; le secret s'obtient via *View in Setup* (réauthentification), à ne jamais coller en conversation.
+
+   ![Page de l'Agent Identity Claude_Desktop_Connector_HTA dans le Headless Toolkit App](images/hta-connector-identity-overview.png)
+
+   L'identité enregistrée : type *User*, authentification OAuth, accès limité par `Claude Desktop Scope`, 1 utilisateur
+   affecté, statut *Active*. L'**Agent ID** affiché en haut est la consumer key à saisir comme *Client ID* dans le
+   connecteur.
+
 2. **Connecteur** dans *Organization settings → Connectors → Add connector → Add custom connector* :
    - Server URL : `https://api.salesforce.com/platform/mcp/v1/d/d7q00000cjailua1/custom/CVERMCPServer`
    - Name : « CVER MCP Server Connector »
    - Sign-in method : OAuth (détecté) ; OAuth client : **Your own OAuth client** ; Client ID = Agent ID ;
      Client secret = secret de l'identité.
+
+   ![Boîte « Add custom connector » dans Organization settings, avec le Client ID et le secret masqué](images/hta-connector-add-custom-connector.png)
+
+   Boîte de dialogue d'ajout dans *Organization settings → Connectors*. Claude détecte OAuth à partir de l'URL du
+   serveur ; l'option *Your own OAuth client* permet de saisir l'Agent ID et le secret de l'identité HTA (le secret
+   est masqué).
+
 3. **Accès** : par défaut « Everyone » (Owner, Admin et User peuvent le trouver et s'y connecter). Chaque
    membre s'authentifie avec **son propre compte Salesforce** (Browser sign-in) ; le scope borne l'agent.
    Restreindre la ligne *Access* si le connecteur doit rester personnel.
+
+   ![Page du connecteur CVER MCP Server Connector dans Organization settings : accès, autorisation, plugins](images/hta-connector-org-settings.png)
+
+   Page du connecteur après création : *Access* « Everyone » (rôles Owner, Admin et User), *Browser sign-in* activé
+   (chaque membre se connecte avec son navigateur), *Auto-connect* non configuré. La rubrique *Plugins that need it*
+   liste des plugins qui utilisent le même hôte `api.salesforce.com` ; la note en bas précise que certains peuvent
+   avoir besoin d'un autre connecteur.
+
 4. **Connexion** : chaque utilisateur clique sur **Connect** dans *Settings → Plugins → Connectors*
    (rubrique *Not active*) puis « Allow Access » côté Salesforce.
 5. **Test** en nommant le connecteur dans le prompt (sinon `salesforce-hta-cvermcp` peut répondre).
@@ -523,8 +545,19 @@ n'y est pas testé. À prévoir pour la Demo Org : des données de démo obfusqu
 - `AccountSummaryAction` (Alexis Dupont) : OK, widget affiché. Le contenu s'affiche en texte brut
   (`**…**` non interprété) : même symptôme que le sujet du card HXL `c__AccountSummary`, sans lien avec le
   connecteur.
+
+  ![Résumé du compte Alexis Dupont dans Claude Desktop via le CVER MCP Server Connector](images/hta-connector-test-account-summary.png)
+
+  Le prompt nomme le connecteur (« using the "CVER MCP Server Connector" connector ») ; l'appel d'outil affiché est
+  `CVER MCP Server Connector · AccountSummaryActionapex_AccountSummaryAction`, ce qui confirme que la réponse vient
+  du connecteur et non de `salesforce-hta-cvermcp`.
 - Cases liés : OK (`Case` au scope, 1 case « Bill issue »).
 - Prompt Template Sharepoint : OK (recherche « history of the Bowler hat »).
+
+  ![Cases liés et recherche Sharepoint dans Claude Desktop via le connecteur](images/hta-connector-test-cases-sharepoint.png)
+
+  Les deux autres outils dans la même conversation : liste des cases du compte (`Used CVER MCP Server Connector
+  integration`) et recherche documentaire (`Retrieve Sharepoint Documentation Multilingual Prompt Template Flow`).
 - Les trois outils de `CVERMCPServer` sont donc validés avec le connecteur claude.ai.
 
 ## Ce qui n'a pas été vérifié
