@@ -447,11 +447,72 @@ utilisateur technique `005J6000002wr6n`, type `AiAgentUser`).
   `deleteSobjectRecord` a renvoyé `INSUFFICIENT_ACCESS_OR_READONLY` (suppression absente du scope).
 - Non vérifié : si Agent Tracing (bêta) enregistre l'action sous l'utilisateur technique.
 
+## Connecteur custom claude.ai (validé le 2026-12-24)
+
+Le connecteur custom passe par claude.ai (cloud d'Anthropic), pas par `mcp-remote` en local. Il demande
+une identité HTA dédiée et un rôle particulier dans l'org Claude.
+
+### Les orgs Claude Salesforce et les rôles à demander (EIP)
+
+Salesforce met à disposition deux environnements Claude, séparés de « Salesforce Production Claude »
+(usage quotidien). Choisir selon **qui verra le travail** :
+
+| Org Claude | Usage | Rôle de base | Rôle gestionnaire de connecteurs |
+|---|---|---|---|
+| **Dev Sandbox** (non production, **interne uniquement**) | Développement et test de skills et connecteurs, test de la plateforme. **Pas pour des démos clients ni toute personne externe à Salesforce.** | `Claude_Salesforce_Developer_Users` | `Claude_Salesforce_Developer_Connector_Managers` |
+| **Demo Org** (non production, **orientée clients**) | Démonstrations de Claude à des clients externes. **Données obfusquées uniquement, jamais de données de production ni de clients réels.** | `Claude_Salesforce_Demo_Users` | `Claude_Salesforce_Demo_Connector_Managers` |
+
+- Le rôle de base suffit à la plupart des personnes : il donne les fonctions du produit (Chat, Code, Skills…)
+  et l'**utilisation** de tous les connecteurs mis à disposition par l'org.
+- Le rôle *Connector Managers* ajoute en plus **installer et gérer** connecteurs, plugins et skills.
+  À ne demander que pour configurer des connecteurs. **Règle de propriété** : ne gérer que les connecteurs
+  qu'on possède ou qu'on a installés soi-même, jamais ceux d'un autre utilisateur ou d'une autre équipe.
+- Sans le rôle *Connector Managers*, il n'y a **pas de bouton d'ajout** : c'est la raison pour laquelle le
+  bouton « Add custom connector » n'apparaissait pas dans *Settings → Plugins* et n'existait que dans
+  *Organization settings → Connectors* une fois le rôle obtenu.
+
+**Procédure de demande d'accès (identique pour les deux orgs)**
+1. Décider du rôle (de base, ou *Connector Managers* seulement pour gérer des connecteurs).
+2. Ouvrir **EIP** (Enterprise IGA Platform, gestion des droits d'accès).
+3. Chercher le rôle par son **nom exact** (ex. `Claude_Salesforce_Developer_Connector_Managers`) et soumettre la demande.
+4. Le **manager approuve** la demande dans EIP : sans approbation, pas d'accès.
+5. Après approbation et provisioning (les changements de rôle peuvent prendre **quelques heures**), se connecter
+   à l'org Claude. Pour la Demo Org : se déconnecter puis se reconnecter de Claude Desktop, l'org apparaît
+   alors dans le sélecteur d'espace de travail.
+
+**État au 2026-12-24** : Dev Sandbox, rôle *Connector Managers* obtenu (connecteur configuré et validé ci-dessous).
+Demo Org, rôle `Claude_Salesforce_Demo_Connector_Managers` demandé, **accès pas encore obtenu** : le connecteur
+n'y est pas testé. À prévoir pour la Demo Org : des données de démo obfusquées dans l'org Salesforce source.
+
+### Ce que nous avons configuré (Dev Sandbox)
+
+1. **Identité HTA** `Claude_Desktop_Connector_HTA` : type **« On a provider's server »**, OAuth, redirect
+   `https://claude.ai/api/mcp/auth_callback`, scope « Claude Desktop Scope ». Distincte de
+   `Claude_Desktop_HTA` (localhost), car une identité n'accepte qu'une seule redirect URL. L'Agent ID est le
+   Client ID ; le secret s'obtient via *View in Setup* (réauthentification), à ne jamais coller en conversation.
+2. **Connecteur** dans *Organization settings → Connectors → Add connector → Add custom connector* :
+   - Server URL : `https://api.salesforce.com/platform/mcp/v1/d/d7q00000cjailua1/custom/CVERMCPServer`
+   - Name : « CVER MCP Server Connector »
+   - Sign-in method : OAuth (détecté) ; OAuth client : **Your own OAuth client** ; Client ID = Agent ID ;
+     Client secret = secret de l'identité.
+3. **Accès** : par défaut « Everyone » (Owner, Admin et User peuvent le trouver et s'y connecter). Chaque
+   membre s'authentifie avec **son propre compte Salesforce** (Browser sign-in) ; le scope borne l'agent.
+   Restreindre la ligne *Access* si le connecteur doit rester personnel.
+4. **Connexion** : chaque utilisateur clique sur **Connect** dans *Settings → Plugins → Connectors*
+   (rubrique *Not active*) puis « Allow Access » côté Salesforce.
+5. **Test** en nommant le connecteur dans le prompt (sinon `salesforce-hta-cvermcp` peut répondre).
+
+### Résultats des tests (2026-12-24)
+
+- `AccountSummaryAction` (Alexis Dupont) : OK, widget affiché. Le contenu s'affiche en texte brut
+  (`**…**` non interprété) : même symptôme que le sujet du card HXL `c__AccountSummary`, sans lien avec le
+  connecteur.
+- Cases liés : OK (`Case` au scope, 1 case « Bill issue »).
+- Prompt Template Sharepoint : OK (recherche « history of the Bowler hat »).
+- Les trois outils de `CVERMCPServer` sont donc validés avec le connecteur claude.ai.
+
 ## Ce qui n'a pas été vérifié
 
-- Le connecteur **claude.ai** (identité « On a provider's server » avec secret, redirect
-  `https://claude.ai/api/mcp/auth_callback`) : décrit par la documentation Salesforce mais non
-  testé ici, faute de bouton d'ajout de connecteur dans l'interface utilisée.
 - Agent Tracing (bêta) et les autres orgs (`cverhaestDemo`, `cverhaestIdentity`).
 
 ## Sources
